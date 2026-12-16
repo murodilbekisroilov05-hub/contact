@@ -107,9 +107,21 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 24px}
   if (me.email) { $('em').href = 'mailto:' + me.email; $('emText').textContent = me.email; }
   }
   render(DEFAULTS);
-  fetch('details.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d) render(Object.assign({}, DEFAULTS, d)); }).catch(() => {});
+  fetch('details.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { render(Object.assign({}, DEFAULTS, d)); stats(d.stats); } }).catch(() => {});
+  // Tap stats: GoatCounter (no cookies). Set "stats" in details.json to the account code.
+  function stats(code) {
+    if (!code || !/^[a-z0-9-]{2,40}$/.test(code) || location.hash === '#edit') return;
+    const sc = document.createElement('script');
+    sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
+    sc.setAttribute('data-goatcounter', 'https://' + code + '.goatcounter.com/count');
+    document.head.appendChild(sc);
+  }
   if (location.hash === '#edit' && EDIT_URL) { const e = $('edit'); e.href = EDIT_URL; e.hidden = false; }
-  for (const a of document.querySelectorAll('a.btn')) a.addEventListener('click', e => { if (a.getAttribute('href') === '#') e.preventDefault(); });
+  const NAMES = { wa: 'WhatsApp', tg: 'Telegram', ig: 'Instagram', em: 'Email' };
+  for (const a of document.querySelectorAll('a.btn')) a.addEventListener('click', e => {
+    if (a.getAttribute('href') === '#') { e.preventDefault(); return; }
+    if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'tap-' + a.id, title: 'Tapped ' + NAMES[a.id], event: true });
+  });
 }
 </script>
 </body>
