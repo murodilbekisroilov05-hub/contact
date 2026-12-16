@@ -80,7 +80,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 24px}
   const b = $('badge');
   if (me.photo && /^photo\.jpg(\?v=\d+)?$/.test(me.photo)) { b.textContent = ''; b.style.backgroundImage = 'url("' + me.photo + '")'; }
   else { b.style.backgroundImage = ''; b.textContent = me.name.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase(); }
-  if (me.whatsapp) { $('wa').href = 'https://wa.me/' + me.whatsapp.replace(/\D/g, ''); $('waText').textContent = '+' + me.whatsapp.replace(/\D/g, ''); }
+  if (me.whatsapp) { $('wa').href = 'https://wa.me/' + me.whatsapp.replace(/\D/g, ''); $('waText').textContent = me.whatsapp.trim().startsWith('+') ? me.whatsapp.trim() : '+' + me.whatsapp.replace(/\D/g, ''); }
   if (me.telegram) { $('tg').href = 'https://t.me/' + encodeURIComponent(me.telegram.replace(/^@/, '')); $('tgText').textContent = '@' + me.telegram.replace(/^@/, ''); }
   if (me.instagram) { $('ig').href = 'https://instagram.com/' + encodeURIComponent(me.instagram.replace(/^@/, '')); $('igText').textContent = '@' + me.instagram.replace(/^@/, ''); }
   if (me.email) { $('em').href = 'mailto:' + me.email; $('emText').textContent = me.email; }
