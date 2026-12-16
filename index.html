@@ -47,6 +47,7 @@ body.pre header,body.pre main,body.pre footer{visibility:hidden}
 .pop{opacity:0;transform:scale(.6) rotate(-8deg);animation:wv .9s cubic-bezier(.34,1.3,.64,1) forwards}
 .badge.in{transform:scale(.85)}
 @keyframes wv{to{opacity:1;transform:none}}
+@keyframes rip{0%,100%{transform:none}45%{transform:translateY(-.25em)}}
 @media(prefers-reduced-motion:reduce){a.btn,a.btn svg{transition:none}a.btn:hover,a.btn:active,a.btn:active svg{transform:none}.dot::after,.caret{animation:none}.w,.in,.pop{animation:none;opacity:1;transform:none}}
 </style>
 </head>
@@ -148,6 +149,9 @@ body.pre header,body.pre main,body.pre footer{visibility:hidden}
     card.addEventListener('animationend', e => { if (e.target === card) { card.classList.remove('in'); card.style.animationDelay = ''; } });
     document.querySelectorAll('a.btn svg').forEach((g, k) => { g.classList.add('pop'); g.style.animationDelay = (t + k * 140 + 80) + 'ms'; g.addEventListener('animationend', e => { if (e.target === g) { g.classList.remove('pop'); g.style.animationDelay = ''; } }); });
     const f = $('foot'); f.classList.add('in'); f.style.animationDelay = (t + 4 * 140 + 400) + 'ms';
+    // After the entrance, a soft wave runs through all the letters every 3 seconds.
+    const ripple = () => { document.querySelectorAll('.w').forEach((el, k) => { el.style.opacity = '1'; el.style.transform = 'none'; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = 'rip .9s cubic-bezier(.45,0,.55,1) ' + (k * 18) + 'ms'; }); };
+    setTimeout(() => { ripple(); setInterval(ripple, 3000); }, t + 4 * 140 + 1400);
   }
   setTimeout(intro, 1500);
   render(DEFAULTS);
