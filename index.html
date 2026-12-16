@@ -22,7 +22,12 @@ header,main,footer,.edit{position:relative;z-index:1}
 header{padding:64px 20px 28px;text-align:center}
 .badge{width:128px;height:128px;margin:0 auto 20px;border-radius:50%;background:rgba(255,255,255,.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#fff;display:grid;place-items:center;background-size:cover;background-position:center;font:500 44px/1 Outfit,sans-serif;letter-spacing:.02em;border:1px solid rgba(255,255,255,.35);box-shadow:0 10px 40px rgba(10,8,40,.4)}
 h1{font:500 clamp(26px,7vw,34px)/1.15 Outfit,sans-serif;letter-spacing:.01em;margin:0 0 8px}
-header p{margin:0 auto;max-width:30ch;font-size:17px;color:var(--soft)}
+header .tag{margin:0 auto;display:inline-flex;align-items:center;gap:10px;white-space:nowrap;font-size:17px;font-weight:500;color:#fff;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);min-height:42px}
+.dot{position:relative;width:9px;height:9px;flex:none;border-radius:50%;background:#3ddc84}
+.dot::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid #3ddc84;animation:ping 1.8s ease-out infinite}
+@keyframes ping{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.caret{width:2px;height:1.1em;background:#fff;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
 main{flex:1;width:100%;max-width:480px;margin:0 auto;padding:0 16px 32px}
 .card{background:rgba(255,255,255,.08);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.18);border-radius:28px;padding:18px;box-shadow:0 20px 60px rgba(8,6,35,.45);display:grid;gap:12px}
 a.btn{display:flex;align-items:center;gap:14px;min-height:66px;padding:12px 16px;border-radius:18px;color:#fff;text-decoration:none;font-weight:600;font-size:17px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);transition:transform .18s ease,background .18s,box-shadow .18s,border-color .18s;-webkit-tap-highlight-color:transparent}
@@ -35,7 +40,7 @@ a.btn span{display:grid;line-height:1.25}
 a.btn small{font-weight:400;font-size:14px;color:var(--soft)}
 a.btn svg{background:linear-gradient(145deg,#1c2a6b,#0e1640);border:1px solid rgba(140,170,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 24px}
-@media(prefers-reduced-motion:reduce){a.btn,a.btn svg{transition:none}a.btn:hover,a.btn:active,a.btn:active svg{transform:none}}
+@media(prefers-reduced-motion:reduce){a.btn,a.btn svg{transition:none}a.btn:hover,a.btn:active,a.btn:active svg{transform:none}.dot::after,.caret{animation:none}}
 </style>
 </head>
 <body>
@@ -43,7 +48,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 24px}
 <header>
   <div class="badge" id="badge">YN</div>
   <h1 id="name">Your Name</h1>
-  <p id="tagline">Message me anytime. Tap a button below.</p>
+  <p class="tag" aria-live="polite"><span class="dot" aria-hidden="true"></span><span id="tagline"></span><span class="caret" aria-hidden="true"></span></p>
 </header>
 <main>
   <div class="card">
@@ -71,11 +76,27 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 24px}
 {
   // Details live in details.json. EDIT_URL is the private edit link.
   const EDIT_URL = 'admin.html';
-  const DEFAULTS = { name: 'Your Name', tagline: 'Message me anytime. Tap a button below.', whatsapp: '', telegram: '', instagram: '', email: '' };
+  const DEFAULTS = { name: 'Your Name', tagline: "Let's connect 👋 | DMs are always open | I reply fast ⚡ | Tap below to say hi", whatsapp: '', telegram: '', instagram: '', email: '' };
   const $ = id => document.getElementById(id);
+  let timer = 0;
+  function startLines(text) {
+    const el = $('tagline');
+    const lines = String(text || '').split('|').map(t => t.trim()).filter(Boolean);
+    clearTimeout(timer);
+    if (!lines.length) { el.textContent = ''; return; }
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = 0, n = 0, del = false;
+    const step = () => {
+      const chars = Array.from(lines[i]);
+      if (still) { el.textContent = lines[i]; i = (i + 1) % lines.length; if (lines.length > 1) timer = setTimeout(step, 3000); return; }
+      if (!del) { n++; el.textContent = chars.slice(0, n).join(''); if (n >= chars.length) { if (lines.length === 1) return; del = true; timer = setTimeout(step, 1800); return; } timer = setTimeout(step, 70); }
+      else { n--; el.textContent = chars.slice(0, n).join(''); if (n <= 0) { del = false; i = (i + 1) % lines.length; timer = setTimeout(step, 350); return; } timer = setTimeout(step, 35); }
+    };
+    step();
+  }
   function render(me) {
   $('name').textContent = me.name;
-  $('tagline').textContent = me.tagline;
+  startLines(me.tagline);
   $('foot').textContent = '© ' + me.name;
   const b = $('badge');
   if (me.photo && /^photo\.jpg(\?v=\d+)?$/.test(me.photo)) { b.textContent = ''; b.style.backgroundImage = 'url("' + me.photo + '")'; }
