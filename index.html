@@ -43,9 +43,11 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 24px}
 body.pre header,body.pre main,body.pre footer{visibility:hidden}
 .w{display:inline-block;opacity:0;transform:translateY(.6em);animation:wv .8s cubic-bezier(.22,1,.36,1) forwards}
 .wd{display:inline-block;white-space:nowrap}
-.in{opacity:0;transform:translateY(14px);animation:wv .8s cubic-bezier(.22,1,.36,1) forwards}
+.in{opacity:0;transform:translateY(18px) scale(.98);animation:wv 1s cubic-bezier(.22,1,.36,1) forwards}
+.pop{opacity:0;transform:scale(.6) rotate(-8deg);animation:wv .9s cubic-bezier(.34,1.3,.64,1) forwards}
+.badge.in{transform:scale(.85)}
 @keyframes wv{to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){a.btn,a.btn svg{transition:none}a.btn:hover,a.btn:active,a.btn:active svg{transform:none}.dot::after,.caret{animation:none}.w,.in{animation:none;opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){a.btn,a.btn svg{transition:none}a.btn:hover,a.btn:active,a.btn:active svg{transform:none}.dot::after,.caret{animation:none}.w,.in,.pop{animation:none;opacity:1;transform:none}}
 </style>
 </head>
 <body class="pre">
@@ -142,6 +144,9 @@ body.pre header,body.pre main,body.pre footer{visibility:hidden}
       const sp = a.querySelector('span'); const title = sp.firstChild; const c = wave(title, d + 120, 28);
       wave(sp.querySelector('small'), d + 200 + c * 28, 14);
     });
+    const card = document.querySelector('.card'); card.classList.add('in'); card.style.animationDelay = (t - 150) + 'ms';
+    card.addEventListener('animationend', e => { if (e.target === card) { card.classList.remove('in'); card.style.animationDelay = ''; } });
+    document.querySelectorAll('a.btn svg').forEach((g, k) => { g.classList.add('pop'); g.style.animationDelay = (t + k * 140 + 80) + 'ms'; g.addEventListener('animationend', e => { if (e.target === g) { g.classList.remove('pop'); g.style.animationDelay = ''; } }); });
     const f = $('foot'); f.classList.add('in'); f.style.animationDelay = (t + 4 * 140 + 400) + 'ms';
   }
   setTimeout(intro, 1500);
