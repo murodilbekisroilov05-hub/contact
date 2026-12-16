@@ -36,14 +36,19 @@ a.btn:active{transform:scale(.96);background:rgba(255,255,255,.16);border-color:
 a.btn svg{transition:transform .18s}a.btn:active svg{transform:scale(1.08)}
 a.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
 a.btn svg{width:42px;height:42px;flex:none;padding:8px;border-radius:12px}
-a.btn span{display:grid;line-height:1.25}
+a.btn>span{display:grid;line-height:1.25}
 a.btn small{font-weight:400;font-size:14px;color:var(--soft)}
 a.btn svg{background:linear-gradient(145deg,#1c2a6b,#0e1640);border:1px solid rgba(140,170,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 24px}
-@media(prefers-reduced-motion:reduce){a.btn,a.btn svg{transition:none}a.btn:hover,a.btn:active,a.btn:active svg{transform:none}.dot::after,.caret{animation:none}}
+body.pre header,body.pre main,body.pre footer{visibility:hidden}
+.w{display:inline-block;opacity:0;transform:translateY(.6em);animation:wv .8s cubic-bezier(.22,1,.36,1) forwards}
+.wd{display:inline-block;white-space:nowrap}
+.in{opacity:0;transform:translateY(14px);animation:wv .8s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes wv{to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){a.btn,a.btn svg{transition:none}a.btn:hover,a.btn:active,a.btn:active svg{transform:none}.dot::after,.caret{animation:none}.w,.in{animation:none;opacity:1;transform:none}}
 </style>
 </head>
-<body>
+<body class="pre">
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
 <header>
   <div class="badge" id="badge">YN</div>
@@ -106,8 +111,42 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:0 16px 24px}
   if (me.instagram) { $('ig').href = 'https://instagram.com/' + encodeURIComponent(me.instagram.replace(/^@/, '')); $('igText').textContent = '@' + me.instagram.replace(/^@/, ''); }
   if (me.email) { $('em').href = 'mailto:' + me.email; $('emText').textContent = me.email; }
   }
+  // Intro: text rises in letter by letter, like a wave.
+  let introDone = false;
+  function wave(node, start, step) {
+    const text = node.textContent, host = node.nodeType === 3 ? document.createElement('span') : node;
+    const frag = document.createDocumentFragment(); let i = 0;
+    text.split(/(\s+)/).forEach(part => {
+      if (!part) return;
+      if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+      const wd = document.createElement('span'); wd.className = 'wd'; wd.setAttribute('aria-hidden', 'true');
+      for (const ch of Array.from(part)) { const c = document.createElement('span'); c.className = 'w'; c.textContent = ch; c.style.animationDelay = (start + i++ * step) + 'ms'; wd.appendChild(c); }
+      frag.appendChild(wd);
+    });
+    const label = document.createElement('span'); label.textContent = text; label.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
+    if (node.nodeType === 3) { host.appendChild(label); host.appendChild(frag); node.replaceWith(host); }
+    else { host.textContent = ''; host.appendChild(label); host.appendChild(frag); }
+    return i;
+  }
+  function intro() {
+    if (introDone) return; introDone = true;
+    document.body.classList.remove('pre');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const badge = $('badge'); badge.classList.add('in');
+    const n = wave($('name'), 150, 45);
+    document.querySelector('.tag').classList.add('in'); document.querySelector('.tag').style.animationDelay = (250 + n * 45) + 'ms';
+    let t = 300 + n * 40;
+    document.querySelectorAll('a.btn').forEach((a, k) => {
+      const d = t + k * 140; a.classList.add('in'); a.style.animationDelay = d + 'ms';
+      a.addEventListener('animationend', e => { if (e.target === a) { a.classList.remove('in'); a.style.animationDelay = ''; } });
+      const sp = a.querySelector('span'); const title = sp.firstChild; const c = wave(title, d + 120, 28);
+      wave(sp.querySelector('small'), d + 200 + c * 28, 14);
+    });
+    const f = $('foot'); f.classList.add('in'); f.style.animationDelay = (t + 4 * 140 + 400) + 'ms';
+  }
+  setTimeout(intro, 1500);
   render(DEFAULTS);
-  fetch('details.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { render(Object.assign({}, DEFAULTS, d)); stats(d.stats); } }).catch(() => {});
+  fetch('details.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d) { render(Object.assign({}, DEFAULTS, d)); stats(d.stats); } intro(); }).catch(intro);
   // Tap stats: GoatCounter (no cookies). Set "stats" in details.json to the account code.
   function stats(code) {
     if (!code || !/^[a-z0-9-]{2,40}$/.test(code) || location.hash === '#edit') return;
