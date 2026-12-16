@@ -23,6 +23,7 @@ button.ghost{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.
 button:disabled{opacity:.6}
 .taps{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin:0 0 18px;border-radius:14px;color:#fff;text-decoration:none;font-weight:600;font-size:17px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25)}
 .taps i{width:9px;height:9px;border-radius:50%;background:#3ddc84}
+.tabs{display:flex;gap:8px;margin:0 0 18px}.tabs a{flex:1;text-align:center;padding:12px;border-radius:14px;color:#fff;text-decoration:none;font-weight:600;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}.tabs a[aria-current]{background:#3a4cc8;border-color:#3a4cc8}
 .photo{display:flex;align-items:center;gap:16px}
 .photo .pic{width:96px;height:96px;border-radius:50%;flex:none;background:rgba(255,255,255,.12) center/cover;border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;font:500 36px Outfit,sans-serif}
 .msg{min-height:24px;font-weight:600}
@@ -37,7 +38,7 @@ ol{padding-left:20px;margin:8px 0 0}
 <main>
   <h1>Edit my page</h1>
   <p class="sub">Change your details or picture, then press Save. Visitors never see this page.</p>
-  <a class="taps" href="https://murod.goatcounter.com" target="_blank" rel="noopener"><i></i>See who tapped my buttons</a>
+  <nav class="tabs"><a href="admin.html" aria-current="page">Edit details</a><a href="stats.html">My taps</a></nav>
 
   <div class="card" id="keyCard">
     <label>Your secret key
