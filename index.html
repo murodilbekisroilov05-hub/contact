@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact me</title>
-<meta name="claude:search" content="A one-page personal contact card for an Instagram bio link. Visitors tap big buttons to message on WhatsApp, Telegram, Instagram or email. Behind a dark glass card, a 3D tree made of thousands of glowing blue-to-violet particles stands on dark water with glowing ripple rings; touching the tree sends a soft wave through its branches.">
+<meta name="claude:search" content="A one-page personal contact card for an Instagram bio link. Visitors tap big buttons to message on WhatsApp, Telegram, Instagram or email. Black ink on white paper: on arrival, black dots fly together to spell Welcome, then turn into a 3D tree whose wood is flowing black strands; leaf dots drift down like falling leaves.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&family=Sora:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -68,19 +68,29 @@ body.pre header,body.pre main,body.pre footer{visibility:hidden}
 @keyframes wv{to{opacity:1;transform:none}}
 @keyframes wo{to{opacity:0;transform:translateY(-.5em)}}
 @media(prefers-reduced-motion:reduce){a.btn,a.btn svg{transition:none}a.btn:hover,a.btn:active,a.btn:active svg{transform:none}.dot::after,.caret,.blobs i,a.btn::after{animation:none}.w,.in,.pop{animation:none;opacity:1;transform:none}}
-body{background:radial-gradient(120% 60% at 50% 100%,#06173a 0%,#03061a 45%,#010208 100%)!important;background-attachment:fixed}
-h1{font-family:'Sora',sans-serif!important;font-weight:600!important;text-shadow:0 2px 18px rgba(0,0,0,.6)}
-.badge{background:rgba(70,140,255,.14)!important;border:1px solid rgba(120,180,255,.5)!important;box-shadow:0 0 40px rgba(70,160,255,.45),inset 0 0 20px rgba(120,180,255,.2)!important;font-family:'Sora',sans-serif!important}
-header .tag{background:rgba(60,110,255,.12)!important;border-color:rgba(120,170,255,.35)!important}
-.card{background:rgba(8,12,40,.38)!important;border-color:rgba(130,160,255,.25)!important;box-shadow:0 30px 80px rgba(0,0,10,.6),inset 0 1px 0 rgba(255,255,255,.12)!important}
-a.btn{background:rgba(110,140,255,.06)!important;border-color:rgba(130,160,255,.2)!important}
-a.btn:hover{box-shadow:0 8px 28px rgba(70,140,255,.35)!important}
-a.btn svg{background:linear-gradient(145deg,#2f8bff,#7a4dff)!important;border:none!important;box-shadow:0 0 18px rgba(80,120,255,.45)!important}
-a.btn small,footer{color:#b6c4f5!important}
-.share{border-color:rgba(130,160,255,.35)!important;background:rgba(60,110,255,.12)!important}
-.blobs i:nth-child(1){background:#1a3bbf!important}.blobs i:nth-child(2){background:#5a2fd1!important}.blobs i:nth-child(3){background:#2f8bff!important;opacity:.25!important}
+:root{color-scheme:light}
 html{-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(130% 90% at 50% 30%,#fbfaf7 0%,#f1efea 55%,#e2e0da 100%)!important;background-attachment:fixed;color:#111!important}
+.blobs{display:none!important}
+header .tag,footer{display:none!important}
+header{padding-bottom:22px!important}
+h1{font-family:'Sora',sans-serif!important;font-weight:600!important;color:#111}
+.badge{background:#111!important;color:#fff!important;border:none!important;box-shadow:0 14px 34px rgba(0,0,0,.22)!important;font-family:'Sora',sans-serif!important}
+.card{background:rgba(255,255,255,.45)!important;border:1px solid rgba(0,0,0,.08)!important;box-shadow:0 24px 60px rgba(0,0,0,.12)!important}
+a.btn{color:#111!important;background:rgba(255,255,255,.62)!important;border:1px solid rgba(0,0,0,.07)!important}
+a.btn:hover{box-shadow:0 10px 26px rgba(0,0,0,.12)!important;background:rgba(255,255,255,.85)!important}
+a.btn:active{border-color:rgba(0,0,0,.25)!important;box-shadow:0 0 0 4px rgba(0,0,0,.06)!important}
+a.btn::after{background:linear-gradient(105deg,transparent,rgba(255,255,255,.8),transparent)!important}
+a.btn svg{background:#111!important;border:none!important;box-shadow:none!important}
+a.btn small{color:#555!important}
+a.btn:focus-visible{outline-color:#111!important}
+.share{background:rgba(255,255,255,.7)!important;border:1px solid rgba(0,0,0,.1)!important}
+.share svg{stroke:#111}
+.toast{background:#111!important;color:#fff}
+.edit{color:#111!important;background:rgba(255,255,255,.7)!important;border-color:rgba(0,0,0,.15)!important}
+/* Design preview: everything written on the page is hidden for now. Delete this line to bring the name and buttons back. */ header,main,footer,.share{display:none!important}
 </style>
+<script>window.__hold = !matchMedia('(prefers-reduced-motion: reduce)').matches; setTimeout(() => { const f = window.__hold; window.__hold = false; if (typeof f === 'function') f(); }, 9000);</script>
 </head>
 <body class="pre">
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -170,7 +180,9 @@ html{-webkit-tap-highlight-color:transparent}
     return i;
   }
   function intro() {
-    if (introDone) return; introDone = true;
+    if (introDone) return;
+    if (window.__hold) { window.__hold = intro; return; }
+    introDone = true;
     document.body.classList.remove('pre');
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const badge = $('badge'); badge.classList.add('in');
@@ -223,14 +235,16 @@ html{-webkit-tap-highlight-color:transparent}
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 <script type="module">
-// Glowing particle tree on dark water: thousands of points form a tree (blue trunk, violet crown),
-// rings ripple across the water, and touching the tree sends a soft wave through its branches.
+// Ink tree: black dots on white paper fly in and spell "Welcome", then become a tree.
+// The wood is made of flowing black strands; most leaf dots drift down like falling leaves.
 import * as THREE from 'three';
 const canvas = document.getElementById('scene');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const release = () => { const f = window.__hold; window.__hold = false; if (typeof f === 'function') f(); };
 let renderer = null;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }); } catch (e) {}
-if (renderer) {
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) {}
+if (!renderer) release();
+else (async () => {
   document.body.classList.add('has3d');
   const DPR = Math.min(devicePixelRatio, 2);
   renderer.setPixelRatio(DPR);
@@ -238,140 +252,187 @@ if (renderer) {
   const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
   const small = innerWidth < 700;
 
-  // Seeded random so the tree looks the same every visit.
-  let seed = 7;
+  let seed = 11;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
 
-  const P = [], C = [], R = [];
-  const cTrunk = new THREE.Color(0x46d9ff), cMid = new THREE.Color(0x3a7bff), cEdge = new THREE.Color(0x9a5cff);
-  const col = new THREE.Color();
-  const density = small ? 0.55 : 1;
-  const CROWN = 5.2;
-  function colorFor(x, y, z) {
-    const d = Math.min(1, Math.hypot(x, (y - 6.2) * 1.3, z) / CROWN);
-    if (d < 0.5) col.copy(cTrunk).lerp(cMid, d / 0.5); else col.copy(cMid).lerp(cEdge, (d - 0.5) / 0.5);
-    return col;
-  }
-  function add(x, y, z, bright) {
-    P.push(x, y, z);
-    const c = y < 3 ? cTrunk : colorFor(x, y, z);
-    C.push(c.r * bright, c.g * bright, c.b * bright);
-    R.push(rnd());
-  }
-  const up = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3(), side = new THREE.Vector3(), side2 = new THREE.Vector3();
-  function branch(start, dir, len, rad, depth) {
-    const n = Math.floor(len * rad * 900 * density) + 40;
-    side.crossVectors(dir, Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : up).normalize();
-    side2.crossVectors(dir, side).normalize();
-    for (let i = 0; i < n; i++) {
-      const t = rnd(), r = rad * (1 - t * 0.45) * Math.sqrt(rnd()), a = rnd() * Math.PI * 2;
-      tmp.copy(start).addScaledVector(dir, t * len).addScaledVector(side, Math.cos(a) * r).addScaledVector(side2, Math.sin(a) * r);
-      add(tmp.x, tmp.y, tmp.z, 1.1);
-    }
-    const end = start.clone().addScaledVector(dir, len);
-    if (depth >= 4) {
-      // leafy cloud at the tip
-      const m = Math.floor(1100 * density);
-      for (let i = 0; i < m; i++) add(end.x + gauss() * 1.7, end.y + gauss() * 0.9 + 0.3, end.z + gauss() * 1.7, 0.75);
-      return;
-    }
+  // ---- Tree skeleton ----
+  const branches = []; // {start, dir, len, rad, depth, bend}
+  const up = new THREE.Vector3(0, 1, 0);
+  function grow(start, dir, len, rad, depth) {
+    const bend = new THREE.Vector3(gauss(), gauss() * 0.3, gauss()).multiplyScalar(len * 0.12);
+    branches.push({ start, dir, len, rad, depth, bend });
+    if (depth >= 4) return;
+    const end = start.clone().addScaledVector(dir, len).add(bend.clone().multiplyScalar(0));
     const kids = depth === 0 ? 4 : 3;
     for (let k = 0; k < kids; k++) {
       const a = (k / kids) * Math.PI * 2 + rnd() * 0.8 + depth;
       const spread = 0.55 + depth * 0.12 + rnd() * 0.2;
       const nd = dir.clone().multiplyScalar(1 - spread * 0.5).add(new THREE.Vector3(Math.cos(a) * spread, 0.15, Math.sin(a) * spread * 0.7)).normalize();
-      branch(end.clone(), nd, len * (0.68 + rnd() * 0.12), rad * 0.62, depth + 1);
+      grow(end.clone(), nd, len * (0.68 + rnd() * 0.12), rad * 0.62, depth + 1);
     }
   }
-  // roots flare and falling glow into the water
-  for (let i = 0; i < 3000 * density; i++) { const a = rnd() * Math.PI * 2, y = Math.pow(rnd(), 1.6) * 2.2, r = (0.45 + 0.9 * Math.exp(-y * 2.2)) * Math.sqrt(rnd()); add(Math.cos(a) * r, y, Math.sin(a) * r, 1.15); }
-  branch(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.05, 1, 0).normalize(), 3.4, 0.55, 0);
+  grow(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.04, 1, 0).normalize(), 3.4, 0.7, 0);
+  const tips = branches.filter(b => b.depth === 4).map(b => b.start.clone().addScaledVector(b.dir, b.len));
 
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-  geo.setAttribute('rnd', new THREE.Float32BufferAttribute(R, 1));
+  // A point on branch b at length u, angle a, radius fraction f.
+  const side = new THREE.Vector3(), side2 = new THREE.Vector3(), out = new THREE.Vector3();
+  function onBranch(b, u, a, f) {
+    side.crossVectors(b.dir, Math.abs(b.dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : up).normalize();
+    side2.crossVectors(b.dir, side).normalize();
+    let r = b.rad * (1 - u * 0.45) * f;
+    if (b.depth === 0 && u < 0.2) r *= 1 + 3.2 * Math.pow(1 - u / 0.2, 2); // roots flare out
+    out.copy(b.start).addScaledVector(b.dir, u * b.len).addScaledVector(b.bend, Math.sin(u * Math.PI))
+      .addScaledVector(side, Math.cos(a) * r).addScaledVector(side2, Math.sin(a) * r);
+    if (out.y < 0) out.y = 0;
+    return out;
+  }
 
-  const uni = { uTime: { value: 0 }, uMouse: { value: new THREE.Vector2(9, 9) }, uAspect: { value: 1 }, uPx: { value: DPR * (small ? 1.5 : 1) }, uAlpha: { value: 1 }, uFlip: { value: 1 }, uAge: { value: 99 }, uPow: { value: 0 } };
-  const vs = `
-    attribute float rnd; varying vec3 vC; varying float vA;
-    uniform float uTime, uAspect, uPx, uAlpha, uFlip, uAge, uPow; uniform vec2 uMouse;
-    void main(){
-      vec3 p = position;
+  // ---- Flowing strands for the wood ----
+  const SP = [], SU = [], SG = [];
+  const strandsPer = d => Math.round([340, 150, 70, 30, 14][d] * (small ? 0.75 : 1));
+  for (const b of branches) {
+    const n = strandsPer(b.depth), steps = [26, 18, 14, 10, 8][b.depth];
+    for (let s = 0; s < n; s++) {
+      const a0 = rnd() * Math.PI * 2, tw = (rnd() - 0.5) * 2.4, f0 = Math.sqrt(rnd()), wob = rnd() * 6;
+      let prev = null;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const p = onBranch(b, u, a0 + tw * u, Math.min(1, f0 * (1 + 0.18 * Math.sin(u * 6.28 + wob)))).clone();
+        if (prev) { SP.push(prev.x, prev.y, prev.z, p.x, p.y, p.z); const g0 = (b.depth + (i - 1) / steps) / 5, g1 = (b.depth + u) / 5; SG.push(g0, g1); SU.push(wob, wob); }
+        prev = p;
+      }
+    }
+  }
+  const sgeo = new THREE.BufferGeometry();
+  sgeo.setAttribute('position', new THREE.Float32BufferAttribute(SP, 3));
+  sgeo.setAttribute('aG', new THREE.Float32BufferAttribute(SG, 1));
+  sgeo.setAttribute('aS', new THREE.Float32BufferAttribute(SU, 1));
+
+  // ---- Dots ----
+  const N = small ? 14000 : 24000;
+  // "Welcome" shape, drawn on a hidden canvas and sampled.
+  try { await Promise.race([document.fonts.load('600 200px Sora'), new Promise(r => setTimeout(r, 900))]); } catch (e) {}
+  const tc = document.createElement('canvas'); tc.width = 1000; tc.height = 280;
+  const cx = tc.getContext('2d'); cx.fillStyle = '#000'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.font = '600 210px Sora, Outfit, Arial, sans-serif'; cx.fillText('Welcome', 500, 150);
+  const img = cx.getImageData(0, 0, 1000, 280).data, px = [];
+  for (let y = 0; y < 280; y += 2) for (let x = 0; x < 1000; x += 2) if (img[(y * 1000 + x) * 4 + 3] > 128) px.push(x, y);
+
+  const aStart = new Float32Array(N * 3), aWord = new Float32Array(N * 3), aTree = new Float32Array(N * 3), aR = new Float32Array(N * 4);
+  for (let i = 0; i < N; i++) {
+    aStart.set([(rnd() - 0.5) * 30, (rnd() - 0.5) * 26 + 3, (rnd() - 0.5) * 10], i * 3);
+    const k = Math.floor(rnd() * px.length / 2) * 2;
+    aWord.set([px[k] / 1000 - 0.5, -(px[k + 1] / 280 - 0.5) * 0.28, (rnd() - 0.5) * 0.02], i * 3);
+    let kind, p;
+    if (rnd() < 0.2) { kind = 0; const b = branches[Math.floor(rnd() * branches.length)]; p = onBranch(b, rnd(), rnd() * 6.283, 1.05 + rnd() * 0.25).clone(); }
+    else { kind = rnd() < 0.55 ? 2 : 1; const t = tips[Math.floor(rnd() * tips.length)]; p = new THREE.Vector3(t.x + gauss() * 1.6, t.y + gauss() * 0.85 + 0.3, t.z + gauss() * 1.6); }
+    aTree.set([p.x, p.y, p.z], i * 3);
+    aR.set([rnd(), rnd(), rnd(), kind], i * 4);
+  }
+  const pgeo = new THREE.BufferGeometry();
+  pgeo.setAttribute('position', new THREE.BufferAttribute(aTree, 3));
+  pgeo.setAttribute('aStart', new THREE.BufferAttribute(aStart, 3));
+  pgeo.setAttribute('aWord', new THREE.BufferAttribute(aWord, 3));
+  pgeo.setAttribute('aR', new THREE.BufferAttribute(aR, 4));
+
+  const U = {
+    uTime: { value: 0 }, uP1: { value: 0 }, uP2: { value: 0 }, uGrow: { value: 0 }, uFall: { value: 0 },
+    uRot: { value: 0 }, uTreeX: { value: 0 }, uWordW: { value: 9 }, uWordY: { value: 2 }, uPx: { value: DPR * (small ? 1.4 : 1) },
+    uMouse: { value: new THREE.Vector2(9, 9) }, uAge: { value: 99 }, uPow: { value: 0 }, uAspect: { value: 1 }
+  };
+  const common = `
+    uniform float uTime, uRot, uTreeX, uAge, uPow, uAspect; uniform vec2 uMouse;
+    vec3 treeSpace(vec3 p){
       float h = max(p.y, 0.0) / 9.0;
-      p.x += sin(uTime * 0.6 + p.y * 0.5) * 0.12 * h * h + sin(uTime * 2.0 + rnd * 40.0) * 0.03;
-      p.z += cos(uTime * 0.5 + p.y * 0.4) * 0.08 * h * h;
-      // touch wave: spreads out from where the tree was touched, then fades
-      vec4 c0 = projectionMatrix * modelViewMatrix * vec4(p.x, p.y * uFlip, p.z, 1.0);
+      p.x += sin(uTime * 0.6 + p.y * 0.5) * 0.14 * h * h;
+      p.z += cos(uTime * 0.5 + p.y * 0.4) * 0.09 * h * h;
+      float r = uRot + sin(uTime * 0.2) * 0.12;
+      float c = cos(r), s = sin(r);
+      p = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
+      p.x += uTreeX;
+      return p;
+    }
+    vec3 touch(vec3 p, float seed){
+      vec4 c0 = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       vec2 d = c0.xy / c0.w - uMouse; d.x *= uAspect;
-      float L = length(d);
-      float front = L - uAge * 0.9;
-      float wave = sin(front * 14.0) * exp(-front * front * 6.0) * exp(-uAge * 1.3) * uPow;
-      float rustle = exp(-uAge * 1.1) * uPow * (0.3 + h);
-      p.x += wave * 0.45 + sin(uTime * 9.0 + rnd * 30.0) * 0.08 * rustle;
-      p.y += wave * 0.22;
-      p.z += cos(uTime * 8.0 + rnd * 50.0) * 0.08 * rustle;
-      float push = abs(wave);
-      p.y *= uFlip;
-      vec4 mv = modelViewMatrix * vec4(p, 1.0);
-      gl_Position = projectionMatrix * mv;
-      float tw = 0.6 + 0.4 * sin(uTime * (1.5 + rnd * 2.0) + rnd * 60.0);
-      gl_PointSize = (1.0 + rnd * 1.6) * uPx * (16.0 / -mv.z) * (0.8 + tw * 0.4);
-      vC = color * (0.75 + tw * 0.45 + push * 0.8); vA = uAlpha;
+      float front = length(d) - uAge * 0.9;
+      float w = sin(front * 14.0) * exp(-front * front * 6.0) * exp(-uAge * 1.3) * uPow;
+      float rs = exp(-uAge * 1.1) * uPow * (0.3 + max(p.y, 0.0) / 9.0);
+      return p + vec3(w * 0.4 + sin(uTime * 9.0 + seed * 30.0) * 0.07 * rs, w * 0.2, cos(uTime * 8.0 + seed * 50.0) * 0.07 * rs);
     }`;
-  const fs = `
-    varying vec3 vC; varying float vA;
-    void main(){ vec2 q = gl_PointCoord - 0.5; float r = dot(q, q); if (r > 0.25) discard; float a = smoothstep(0.25, 0.0, r); gl_FragColor = vec4(vC * a, a * vA); }`;
-  const mkMat = (alpha, flip) => new THREE.ShaderMaterial({ uniforms: { ...uni, uAlpha: { value: alpha }, uFlip: { value: flip } }, vertexShader: vs, fragmentShader: fs, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-  const tree = new THREE.Points(geo, mkMat(1, 1));
-  const mirror = new THREE.Points(geo, mkMat(0.1, -1));
-  const world = new THREE.Group(); world.add(tree, mirror); scene.add(world);
-  const mats = [tree.material, mirror.material];
-
-  // Water with glowing ripple rings.
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(80, 80, 1, 1), new THREE.ShaderMaterial({
-    uniforms: { uTime: uni.uTime },
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `varying vec2 vP; uniform float uTime;
+  const dots = new THREE.Points(pgeo, new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, depthWrite: false,
+    vertexShader: common + `
+      attribute vec3 aStart, aWord; attribute vec4 aR;
+      uniform float uP1, uP2, uFall, uPx, uWordW, uWordY;
+      varying float vA;
       void main(){
-        float r = length(vP); float a = atan(vP.y, vP.x);
-        float w = r + sin(a * 3.0 + uTime * 0.4) * 0.12 + sin(a * 7.0 - uTime * 0.3) * 0.05;
-        float f = fract(w * 0.32 - uTime * 0.12);
-        float ring = exp(-pow((f - 0.5) * 9.0, 2.0)) * 0.9 + exp(-pow((f - 0.5) * 30.0, 2.0)) * 0.8;
-        float fade = exp(-r * 0.11) * smoothstep(0.3, 1.6, r);
-        vec3 c = mix(vec3(0.12, 0.45, 1.0), vec3(0.45, 0.3, 1.0), smoothstep(4.0, 14.0, r));
-        float glow = exp(-r * 0.9) * 0.35;
-        gl_FragColor = vec4(c * (ring * fade + glow), 1.0);
-      }`
+        float d = aR.x * 0.45;
+        float e1 = smoothstep(d, d + 0.55, uP1); e1 = e1 * e1 * (3.0 - 2.0 * e1);
+        float e2 = smoothstep(d, d + 0.55, uP2); e2 = e2 * e2 * (3.0 - 2.0 * e2);
+        vec3 w = vec3(aWord.x * uWordW, aWord.y * uWordW + uWordY, aWord.z);
+        w += vec3(sin(uTime * 1.7 + aR.y * 40.0), cos(uTime * 1.3 + aR.z * 40.0), 0.0) * 0.025;
+        vec3 tp = treeSpace(position);
+        float alpha = 1.0;
+        if (aR.w > 1.5) {
+          float ph = fract(uTime * (0.035 + 0.05 * aR.z) + aR.x * 7.0);
+          vec3 off = vec3(sin(uTime * 1.2 + aR.y * 20.0) * 0.6 * ph + ph * 1.4, -ph * (position.y + 0.1), cos(uTime * 0.9 + aR.y * 30.0) * 0.4 * ph);
+          tp += off * uFall;
+          alpha = mix(1.0, smoothstep(0.0, 0.05, ph) * (1.0 - smoothstep(0.85, 1.0, ph)), uFall);
+        }
+        vec3 p = mix(aStart, w, e1);
+        float arc = sin(e2 * 3.14159);
+        p = mix(p, tp, e2) + vec3((aR.z - 0.5) * 2.5, (aR.y - 0.2) * 1.6, (aR.x - 0.5) * 2.0) * arc;
+        p = touch(p, aR.y);
+        vec4 mv = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = (0.9 + aR.y * 2.0) * uPx * (18.0 / -mv.z);
+        vA = alpha * (0.45 + aR.z * 0.5) * smoothstep(0.0, 0.25, uP1 + 0.05);
+      }`,
+    fragmentShader: `varying float vA; void main(){ vec2 q = gl_PointCoord - 0.5; float r = dot(q, q); if (r > 0.25) discard; gl_FragColor = vec4(vec3(0.05), vA * smoothstep(0.25, 0.12, r)); }`
   }));
-  water.rotation.x = -Math.PI / 2; world.add(water);
 
-  // Stars.
-  const SN = 1200, sp = new Float32Array(SN * 3);
-  for (let i = 0; i < SN; i++) { sp[i*3] = (rnd() - 0.5) * 120; sp[i*3+1] = rnd() * 50 + 2; sp[i*3+2] = -20 - rnd() * 50; }
-  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
-  const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x9fb6ff, size: 1.4, sizeAttenuation: false, transparent: true, opacity: 0.7, depthWrite: false }));
-  scene.add(stars);
+  const strands = new THREE.LineSegments(sgeo, new THREE.ShaderMaterial({
+    uniforms: U, transparent: true, depthWrite: false,
+    vertexShader: common + `
+      attribute float aG, aS; uniform float uGrow; varying float vG;
+      void main(){
+        vec3 p = treeSpace(position);
+        p.x += sin(uTime * 0.9 + aS + position.y * 1.5) * 0.015;
+        p = touch(p, aS);
+        vG = aG;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+      }`,
+    fragmentShader: `uniform float uGrow; varying float vG; void main(){ if (vG > uGrow) discard; float a = 0.2 * smoothstep(uGrow, uGrow - 0.06, vG); gl_FragColor = vec4(vec3(0.03), a); }`
+  }));
 
-  let look = new THREE.Vector3(), base = new THREE.Vector3();
+  // Soft shadow on the ground.
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.ShaderMaterial({
+    uniforms: { uGrow: U.uGrow }, transparent: true, depthWrite: false,
+    vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uGrow; varying vec2 vP; void main(){ float r = length(vP) / 6.0; gl_FragColor = vec4(vec3(0.1), 0.22 * (1.0 - smoothstep(0.0, 1.0, r)) * smoothstep(0.0, 0.5, uGrow)); }`
+  }));
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -0.01;
+  scene.add(shadow, strands, dots);
+
+  const look = new THREE.Vector3(), base = new THREE.Vector3();
   const layout = () => {
     const w = innerWidth, h = innerHeight;
     renderer.setSize(w, h, false);
     cam.aspect = w / h; cam.updateProjectionMatrix();
-    uni.uAspect.value = cam.aspect; mats.forEach(m => m.uniforms.uAspect.value = cam.aspect);
-    if (cam.aspect > 1) { base.set(0, 4.4, 20); look.set(0, 5, 0); world.position.x = 6; }
-    else { base.set(0, 4, 30); look.set(0, 2.2, 0); world.position.x = 0; }
+    U.uAspect.value = cam.aspect;
+    // Nothing else is on the page for now, so the tree stands in the middle.
+    if (cam.aspect > 1) { base.set(0, 4.2, 18); look.set(0, 4.6, 0); U.uTreeX.value = 0; U.uWordW.value = 11; U.uWordY.value = 4.8; }
+    else { base.set(0, 3.6, 27); look.set(0, 4.2, 0); U.uTreeX.value = 0; U.uWordW.value = Math.min(10, 22.4 * cam.aspect * 0.82); U.uWordY.value = 4.4; }
+    shadow.position.x = U.uTreeX.value;
   };
   layout(); addEventListener('resize', layout);
 
-  let tx = 0, ty = 0, mx = 0, my = 0;
-  // A touch (or a mouse moving over the page) starts a new wave from that spot.
-  const mouse = new THREE.Vector2(9, 9);
-  let hitAt = -99, hitPow = 0, lastMove = 0;
-  const hit = (e, pow) => { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); hitAt = clock.getElapsedTime(); hitPow = pow; };
-  addEventListener('pointerdown', e => hit(e, 1));
+  let tx = 0, ty = 0, mx = 0, my = 0, hitAt = -99, hitPow = 0, lastMove = 0;
+  const clock = new THREE.Clock();
+  const hit = (e, pow) => { U.uMouse.value.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); hitAt = clock.getElapsedTime(); hitPow = pow; };
+  addEventListener('pointerdown', e => { hit(e, 1); release(); });
   addEventListener('pointermove', e => {
     tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5;
     const now = clock.getElapsedTime();
@@ -381,24 +442,32 @@ if (renderer) {
 
   const card = document.querySelector('.card');
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const clock = new THREE.Clock();
+  const ramp = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
   let running = true;
   document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) requestAnimationFrame(frame); });
+  // Timeline: dots gather into "Welcome" (0-2.2s), hold, become the tree (3.8-6.6s), leaves start falling.
   function frame() {
     if (!running) return;
-    const t = (window.__T ?? clock.getElapsedTime());
+    const t = window.__T ?? clock.getElapsedTime();
+    const s = still ? 99 : t;
+    U.uTime.value = t;
+    U.uP1.value = ramp(s, 0.1, 2.2);
+    U.uP2.value = ramp(s, 3.8, 6.4);
+    U.uGrow.value = ramp(s, 4.4, 7.4) * 1.02;
+    U.uFall.value = ramp(s, 7.0, 10.0);
+    if (s > 5.6) release();
+    U.uAge.value = clock.getElapsedTime() - hitAt; U.uPow.value = hitPow;
     mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
-    const age = clock.getElapsedTime() - hitAt;
-    uni.uTime.value = t; mats.forEach(m => { m.uniforms.uTime.value = t; m.uniforms.uMouse.value.copy(mouse); m.uniforms.uAge.value = age; m.uniforms.uPow.value = hitPow; });
-    world.rotation.y = t * 0.05 + mx * 0.5;
+    U.uRot.value = t * 0.04 + mx * 0.5;
     cam.position.set(base.x + mx * 2, base.y - my * 1.2, base.z);
-    cam.lookAt(look.x + (cam.aspect > 1 ? 0 : 0), look.y, look.z);
-    if (!fine && card && !card.classList.contains('in')) card.style.transform = 'perspective(900px) rotateY(' + (mx * 12 + Math.sin(t * 0.6) * 2.5).toFixed(2) + 'deg) rotateX(' + (-my * 8 + Math.cos(t * 0.5) * 1.5).toFixed(2) + 'deg)';
+    cam.lookAt(look);
+    if (!fine && card && !card.classList.contains('in') && s > 6) card.style.transform = 'perspective(900px) rotateY(' + (mx * 12 + Math.sin(t * 0.6) * 2.5).toFixed(2) + 'deg) rotateX(' + (-my * 8 + Math.cos(t * 0.5) * 1.5).toFixed(2) + 'deg)';
     renderer.render(scene, cam);
     if (!still && !window.__STOP) requestAnimationFrame(frame);
   }
+  window.__inkFrame = frame;
   frame();
-}
+})();
 </script>
 </body>
 </html>
