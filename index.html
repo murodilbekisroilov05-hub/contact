@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact me</title>
-<meta name="claude:search" content="A one-page personal contact card for an Instagram bio link. Visitors tap big buttons to message on WhatsApp, Telegram, Instagram or email. Black and gold 3D look: polished gold rings and a black pearl float behind a dark glass card with gold icon tiles.">
+<meta name="claude:search" content="A one-page personal contact card for an Instagram bio link. Visitors tap big buttons to message on WhatsApp, Telegram, Instagram or email. Behind a dark glass card, a 3D tree made of thousands of glowing blue-to-violet particles stands on dark water with glowing ripple rings; particles move away from the finger or mouse.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&family=Playfair+Display:wght@600&family=Sora:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&family=Inter:wght@400;500;600&family=Sora:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--ink:#ffffff;--soft:#cfd3f2}
 *{box-sizing:border-box;min-width:0}
@@ -68,18 +68,17 @@ body.pre header,body.pre main,body.pre footer{visibility:hidden}
 @keyframes wv{to{opacity:1;transform:none}}
 @keyframes wo{to{opacity:0;transform:translateY(-.5em)}}
 @media(prefers-reduced-motion:reduce){a.btn,a.btn svg{transition:none}a.btn:hover,a.btn:active,a.btn:active svg{transform:none}.dot::after,.caret,.blobs i,a.btn::after{animation:none}.w,.in,.pop{animation:none;opacity:1;transform:none}}
-body{background:radial-gradient(120% 90% at 30% 10%,#2a2216 0%,#0d0b08 55%,#050505 100%)!important;background-attachment:fixed}
-h1{font-family:'Playfair Display',serif!important;font-weight:600!important;letter-spacing:.02em}
-.badge{background:linear-gradient(145deg,#f3d27a,#b8862b)!important;color:#141008!important;font-family:'Playfair Display',serif!important;box-shadow:0 0 0 4px rgba(230,180,80,.18),0 18px 50px rgba(0,0,0,.6)!important;border:none!important}
-header .tag{background:rgba(230,180,80,.08)!important;border-color:rgba(230,180,80,.35)!important;color:#f6e3b4!important}
-.card{background:rgba(18,15,10,.55)!important;border-color:rgba(230,180,80,.28)!important;box-shadow:0 30px 80px rgba(0,0,0,.7)!important}
-a.btn{background:rgba(255,255,255,.03)!important;border-color:rgba(230,180,80,.22)!important}
-a.btn:hover{box-shadow:0 8px 28px rgba(230,180,80,.2)!important}
-a.btn svg{background:linear-gradient(145deg,#f3d27a,#b8862b)!important;border:none!important;stroke:#141008}
-a.btn svg *{stroke:#141008}
-a.btn small,footer{color:#cdbb92!important}
-.share{border-color:rgba(230,180,80,.35)!important;background:rgba(230,180,80,.08)!important}
-.blobs i:nth-child(1){background:#5a4318!important}.blobs i:nth-child(2){background:#3a2c12!important}.blobs i:nth-child(3){background:#b8862b!important;opacity:.2!important}
+body{background:radial-gradient(120% 60% at 50% 100%,#06173a 0%,#03061a 45%,#010208 100%)!important;background-attachment:fixed}
+h1{font-family:'Sora',sans-serif!important;font-weight:600!important;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.badge{background:rgba(70,140,255,.14)!important;border:1px solid rgba(120,180,255,.5)!important;box-shadow:0 0 40px rgba(70,160,255,.45),inset 0 0 20px rgba(120,180,255,.2)!important;font-family:'Sora',sans-serif!important}
+header .tag{background:rgba(60,110,255,.12)!important;border-color:rgba(120,170,255,.35)!important}
+.card{background:rgba(8,12,40,.38)!important;border-color:rgba(130,160,255,.25)!important;box-shadow:0 30px 80px rgba(0,0,10,.6),inset 0 1px 0 rgba(255,255,255,.12)!important}
+a.btn{background:rgba(110,140,255,.06)!important;border-color:rgba(130,160,255,.2)!important}
+a.btn:hover{box-shadow:0 8px 28px rgba(70,140,255,.35)!important}
+a.btn svg{background:linear-gradient(145deg,#2f8bff,#7a4dff)!important;border:none!important;box-shadow:0 0 18px rgba(80,120,255,.45)!important}
+a.btn small,footer{color:#b6c4f5!important}
+.share{border-color:rgba(130,160,255,.35)!important;background:rgba(60,110,255,.12)!important}
+.blobs i:nth-child(1){background:#1a3bbf!important}.blobs i:nth-child(2){background:#5a2fd1!important}.blobs i:nth-child(3){background:#2f8bff!important;opacity:.25!important}
 </style>
 </head>
 <body class="pre">
@@ -221,71 +220,152 @@ a.btn small,footer{color:#cdbb92!important}
   });
 }
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 <script type="module">
-// Black & gold: polished gold rings and a black pearl, gold dust.
-function THEME(THREE, scene, world) {
-  scene.add(new THREE.HemisphereLight(0xfff1d6, 0x0a0806, 0.6));
-  const key = new THREE.DirectionalLight(0xffe2a8, 3); key.position.set(4, 6, 6); scene.add(key);
-  const gold = new THREE.MeshPhysicalMaterial({ color: 0xe6b450, metalness: 1, roughness: 0.18, clearcoat: 0.6 });
-  const black = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0d, metalness: 0.2, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05 });
-  const ringA = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.16, 48, 160), gold);
-  const ringB = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.1, 48, 160), gold);
-  const pearl = new THREE.Mesh(new THREE.SphereGeometry(1.05, 64, 64), black);
-  const hero = new THREE.Group(); hero.add(ringA, ringB, pearl); world.add(hero);
-  const small = [];
-  const sg = new THREE.SphereGeometry(1, 40, 40), cg = new THREE.TorusGeometry(1, 0.22, 24, 64);
-  for (let i = 0; i < 14; i++) {
-    const m = new THREE.Mesh(i % 4 === 0 ? cg : sg, i % 3 === 0 ? black : gold);
-    m.scale.setScalar(0.12 + ((i * 37) % 10) / 40);
-    m.userData = { a: (i / 14) * Math.PI * 2, r: 0.6 + ((i * 53) % 10) / 25, z: -2 - ((i * 29) % 10) * 0.6, sp: 0.05 + ((i * 17) % 10) / 300, ph: i * 1.3 };
-    small.push(m); world.add(m);
-  }
-  const N = 700, pos = new Float32Array(N * 3);
-  for (let i = 0; i < N; i++) { pos[i*3] = (Math.random()-0.5)*36; pos[i*3+1] = (Math.random()-0.5)*28; pos[i*3+2] = -Math.random()*20+2; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const dust = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf3cf7a, size: 0.045, transparent: true, opacity: 0.75, depthWrite: false }));
-  scene.add(dust);
-  return {
-    layout(hw, hh, wide) { hero.position.set(wide ? hw*0.48 : hw*0.3, wide ? 0 : -hh*0.45, -4); hero.scale.setScalar(wide ? 1.2 : 0.95); },
-    update(t, hw, hh) {
-      ringA.rotation.set(1.1 + Math.sin(t*0.3)*0.3, t*0.35, 0);
-      ringB.rotation.set(-0.6, -t*0.5, Math.cos(t*0.25)*0.4);
-      pearl.position.y = Math.sin(t*0.8)*0.12;
-      for (const m of small) { const u = m.userData, a = u.a + t*u.sp; const cx = Math.cos(a), x = hw < 4 ? Math.sign(cx)*(0.85 + 0.45*Math.abs(cx))*hw : cx*hw*u.r*1.25; m.position.set(x, Math.sin(a)*hh*u.r*0.85 + Math.sin(t*0.7+u.ph)*0.25, u.z); m.rotation.set(t*0.4, t*0.3, 0); }
-      dust.rotation.y = t*0.01;
-    }
-  };
-}
+// Glowing particle tree on dark water: thousands of points form a tree (blue trunk, violet crown),
+// rings ripple across the water, and points move away from the finger or mouse.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const canvas = document.getElementById('scene');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let renderer = null;
-try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) {}
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }); } catch (e) {}
 if (renderer) {
   document.body.classList.add('has3d');
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const DPR = Math.min(devicePixelRatio, 2);
+  renderer.setPixelRatio(DPR);
   const scene = new THREE.Scene();
-  const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-  cam.position.set(0, 0, 10);
-  const world = new THREE.Group(); scene.add(world);
-  const th = THEME(THREE, scene, world, renderer);
-  let halfW = 4, halfH = 4;
+  const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+  const small = innerWidth < 700;
+
+  // Seeded random so the tree looks the same every visit.
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+
+  const P = [], C = [], R = [];
+  const cTrunk = new THREE.Color(0x46d9ff), cMid = new THREE.Color(0x3a7bff), cEdge = new THREE.Color(0x9a5cff);
+  const col = new THREE.Color();
+  const density = small ? 0.55 : 1;
+  const CROWN = 5.2;
+  function colorFor(x, y, z) {
+    const d = Math.min(1, Math.hypot(x, (y - 6.2) * 1.3, z) / CROWN);
+    if (d < 0.5) col.copy(cTrunk).lerp(cMid, d / 0.5); else col.copy(cMid).lerp(cEdge, (d - 0.5) / 0.5);
+    return col;
+  }
+  function add(x, y, z, bright) {
+    P.push(x, y, z);
+    const c = y < 3 ? cTrunk : colorFor(x, y, z);
+    C.push(c.r * bright, c.g * bright, c.b * bright);
+    R.push(rnd());
+  }
+  const up = new THREE.Vector3(0, 1, 0), tmp = new THREE.Vector3(), side = new THREE.Vector3(), side2 = new THREE.Vector3();
+  function branch(start, dir, len, rad, depth) {
+    const n = Math.floor(len * rad * 900 * density) + 40;
+    side.crossVectors(dir, Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : up).normalize();
+    side2.crossVectors(dir, side).normalize();
+    for (let i = 0; i < n; i++) {
+      const t = rnd(), r = rad * (1 - t * 0.45) * Math.sqrt(rnd()), a = rnd() * Math.PI * 2;
+      tmp.copy(start).addScaledVector(dir, t * len).addScaledVector(side, Math.cos(a) * r).addScaledVector(side2, Math.sin(a) * r);
+      add(tmp.x, tmp.y, tmp.z, 1.1);
+    }
+    const end = start.clone().addScaledVector(dir, len);
+    if (depth >= 4) {
+      // leafy cloud at the tip
+      const m = Math.floor(1100 * density);
+      for (let i = 0; i < m; i++) add(end.x + gauss() * 1.7, end.y + gauss() * 0.9 + 0.3, end.z + gauss() * 1.7, 0.75);
+      return;
+    }
+    const kids = depth === 0 ? 4 : 3;
+    for (let k = 0; k < kids; k++) {
+      const a = (k / kids) * Math.PI * 2 + rnd() * 0.8 + depth;
+      const spread = 0.55 + depth * 0.12 + rnd() * 0.2;
+      const nd = dir.clone().multiplyScalar(1 - spread * 0.5).add(new THREE.Vector3(Math.cos(a) * spread, 0.15, Math.sin(a) * spread * 0.7)).normalize();
+      branch(end.clone(), nd, len * (0.68 + rnd() * 0.12), rad * 0.62, depth + 1);
+    }
+  }
+  // roots flare and falling glow into the water
+  for (let i = 0; i < 3000 * density; i++) { const a = rnd() * Math.PI * 2, y = Math.pow(rnd(), 1.6) * 2.2, r = (0.45 + 0.9 * Math.exp(-y * 2.2)) * Math.sqrt(rnd()); add(Math.cos(a) * r, y, Math.sin(a) * r, 1.15); }
+  branch(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.05, 1, 0).normalize(), 3.4, 0.55, 0);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  geo.setAttribute('rnd', new THREE.Float32BufferAttribute(R, 1));
+
+  const uni = { uTime: { value: 0 }, uMouse: { value: new THREE.Vector2(9, 9) }, uAspect: { value: 1 }, uPx: { value: DPR * (small ? 1.5 : 1) }, uAlpha: { value: 1 }, uFlip: { value: 1 } };
+  const vs = `
+    attribute float rnd; varying vec3 vC; varying float vA;
+    uniform float uTime, uAspect, uPx, uAlpha, uFlip; uniform vec2 uMouse;
+    void main(){
+      vec3 p = position;
+      float h = max(p.y, 0.0) / 9.0;
+      p.x += sin(uTime * 0.6 + p.y * 0.5) * 0.12 * h * h + sin(uTime * 2.0 + rnd * 40.0) * 0.03;
+      p.z += cos(uTime * 0.5 + p.y * 0.4) * 0.08 * h * h;
+      p.y *= uFlip;
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      vec4 cp = projectionMatrix * mv;
+      vec2 nd = cp.xy / cp.w; vec2 d = nd - uMouse; d.x *= uAspect;
+      float L = length(d); float push = smoothstep(0.32, 0.0, L) * 0.22;
+      nd += normalize(d + 1e-5) * push * vec2(1.0 / uAspect, 1.0);
+      cp.xy = nd * cp.w;
+      gl_Position = cp;
+      float tw = 0.6 + 0.4 * sin(uTime * (1.5 + rnd * 2.0) + rnd * 60.0);
+      gl_PointSize = (1.0 + rnd * 1.6) * uPx * (16.0 / -mv.z) * (0.8 + tw * 0.4);
+      vC = color * (0.75 + tw * 0.45 + push * 3.0); vA = uAlpha;
+    }`;
+  const fs = `
+    varying vec3 vC; varying float vA;
+    void main(){ vec2 q = gl_PointCoord - 0.5; float r = dot(q, q); if (r > 0.25) discard; float a = smoothstep(0.25, 0.0, r); gl_FragColor = vec4(vC * a, a * vA); }`;
+  const mkMat = (alpha, flip) => new THREE.ShaderMaterial({ uniforms: { ...uni, uAlpha: { value: alpha }, uFlip: { value: flip } }, vertexShader: vs, fragmentShader: fs, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  const tree = new THREE.Points(geo, mkMat(1, 1));
+  const mirror = new THREE.Points(geo, mkMat(0.1, -1));
+  const world = new THREE.Group(); world.add(tree, mirror); scene.add(world);
+  const mats = [tree.material, mirror.material];
+
+  // Water with glowing ripple rings.
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(80, 80, 1, 1), new THREE.ShaderMaterial({
+    uniforms: { uTime: uni.uTime },
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec2 vP; uniform float uTime;
+      void main(){
+        float r = length(vP); float a = atan(vP.y, vP.x);
+        float w = r + sin(a * 3.0 + uTime * 0.4) * 0.12 + sin(a * 7.0 - uTime * 0.3) * 0.05;
+        float f = fract(w * 0.32 - uTime * 0.12);
+        float ring = exp(-pow((f - 0.5) * 9.0, 2.0)) * 0.9 + exp(-pow((f - 0.5) * 30.0, 2.0)) * 0.8;
+        float fade = exp(-r * 0.11) * smoothstep(0.3, 1.6, r);
+        vec3 c = mix(vec3(0.12, 0.45, 1.0), vec3(0.45, 0.3, 1.0), smoothstep(4.0, 14.0, r));
+        float glow = exp(-r * 0.9) * 0.35;
+        gl_FragColor = vec4(c * (ring * fade + glow), 1.0);
+      }`
+  }));
+  water.rotation.x = -Math.PI / 2; world.add(water);
+
+  // Stars.
+  const SN = 1200, sp = new Float32Array(SN * 3);
+  for (let i = 0; i < SN; i++) { sp[i*3] = (rnd() - 0.5) * 120; sp[i*3+1] = rnd() * 50 + 2; sp[i*3+2] = -20 - rnd() * 50; }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0x9fb6ff, size: 1.4, sizeAttenuation: false, transparent: true, opacity: 0.7, depthWrite: false }));
+  scene.add(stars);
+
+  let look = new THREE.Vector3(), base = new THREE.Vector3();
   const layout = () => {
     const w = innerWidth, h = innerHeight;
     renderer.setSize(w, h, false);
     cam.aspect = w / h; cam.updateProjectionMatrix();
-    halfH = Math.tan(THREE.MathUtils.degToRad(22.5)) * 14; halfW = halfH * cam.aspect;
-    th.layout(halfW, halfH, cam.aspect > 1);
+    uni.uAspect.value = cam.aspect; mats.forEach(m => m.uniforms.uAspect.value = cam.aspect);
+    if (cam.aspect > 1) { base.set(0, 4.4, 20); look.set(0, 5, 0); world.position.x = 6; }
+    else { base.set(0, 4, 30); look.set(0, 2.2, 0); world.position.x = 0; }
   };
   layout(); addEventListener('resize', layout);
+
   let tx = 0, ty = 0, mx = 0, my = 0;
-  addEventListener('pointermove', e => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; });
+  const mouse = new THREE.Vector2(9, 9), mTarget = new THREE.Vector2(9, 9);
+  addEventListener('pointermove', e => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; mTarget.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
+  addEventListener('pointerdown', e => { mTarget.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
+  addEventListener('pointerleave', () => mTarget.set(9, 9));
   addEventListener('deviceorientation', e => { if (e.gamma == null) return; tx = Math.max(-0.5, Math.min(0.5, e.gamma / 60)); ty = Math.max(-0.5, Math.min(0.5, (e.beta - 45) / 60)); });
+
   const card = document.querySelector('.card');
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const clock = new THREE.Clock();
@@ -294,11 +374,13 @@ if (renderer) {
   function frame() {
     if (!running) return;
     const t = (window.__T ?? clock.getElapsedTime());
-    mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
-    th.update(t, halfW, halfH);
-    world.rotation.y = mx * 0.35; world.rotation.x = my * 0.25;
-    cam.position.x = mx * 1.2; cam.position.y = -my * 0.8; cam.lookAt(0, 0, -4);
-    if (!fine && card && !card.classList.contains('in')) card.style.transform = 'perspective(900px) rotateY(' + (mx * 14 + Math.sin(t * 0.6) * 3).toFixed(2) + 'deg) rotateX(' + (-my * 10 + Math.cos(t * 0.5) * 2).toFixed(2) + 'deg)';
+    mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
+    mouse.lerp(mTarget, 0.15);
+    uni.uTime.value = t; mats.forEach(m => { m.uniforms.uTime.value = t; m.uniforms.uMouse.value.copy(mouse); });
+    world.rotation.y = t * 0.05 + mx * 0.5;
+    cam.position.set(base.x + mx * 2, base.y - my * 1.2, base.z);
+    cam.lookAt(look.x + (cam.aspect > 1 ? 0 : 0), look.y, look.z);
+    if (!fine && card && !card.classList.contains('in')) card.style.transform = 'perspective(900px) rotateY(' + (mx * 12 + Math.sin(t * 0.6) * 2.5).toFixed(2) + 'deg) rotateX(' + (-my * 8 + Math.cos(t * 0.5) * 1.5).toFixed(2) + 'deg)';
     renderer.render(scene, cam);
     if (!still && !window.__STOP) requestAnimationFrame(frame);
   }
