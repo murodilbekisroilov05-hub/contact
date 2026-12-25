@@ -264,16 +264,18 @@ else (async () => {
     branches.push({ start, dir, len, rad, depth, bend });
     if (depth >= 4) return;
     const end = start.clone().addScaledVector(dir, len).add(bend.clone().multiplyScalar(0));
-    const kids = depth === 0 ? 4 : 3;
+    // more, thicker and taller boughs
+    const kids = depth === 0 ? 5 : depth === 1 ? 4 : 3;
     for (let k = 0; k < kids; k++) {
       const a = (k / kids) * Math.PI * 2 + rnd() * 0.8 + depth;
-      const spread = 0.55 + depth * 0.12 + rnd() * 0.2;
-      const nd = dir.clone().multiplyScalar(1 - spread * 0.5).add(new THREE.Vector3(Math.cos(a) * spread, 0.15, Math.sin(a) * spread * 0.7)).normalize();
-      grow(end.clone(), nd, len * (0.68 + rnd() * 0.12), rad * 0.62, depth + 1);
+      const spread = (depth === 0 ? 0.5 : 0.38 + depth * 0.1) + rnd() * 0.15;
+      const nd = dir.clone().multiplyScalar(1 - spread * 0.4).add(new THREE.Vector3(Math.cos(a) * spread, 0.3, Math.sin(a) * spread * 0.7)).normalize();
+      grow(end.clone(), nd, len * (depth === 0 ? 0.95 + rnd() * 0.1 : 0.74 + rnd() * 0.1), rad * (depth === 0 ? 0.72 : 0.66), depth + 1);
     }
   }
-  grow(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.04, 1, 0).normalize(), 3.4, 0.7, 0);
+  grow(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.04, 1, 0).normalize(), 3.2, 0.75, 0);
   const tips = branches.filter(b => b.depth === 4).map(b => b.start.clone().addScaledVector(b.dir, b.len));
+  const TREE_H = Math.max(...tips.map(t => t.y)) + 1.8, TREE_W = 2 * Math.max(...tips.map(t => Math.hypot(t.x, t.z))) + 3.6;
 
   // A point on branch b at length u, angle a, radius fraction f.
   const side = new THREE.Vector3(), side2 = new THREE.Vector3(), out = new THREE.Vector3();
@@ -290,7 +292,7 @@ else (async () => {
 
   // ---- Flowing strands for the wood ----
   const SP = [], SU = [], SG = [];
-  const strandsPer = d => Math.round([340, 150, 70, 30, 14][d] * (small ? 0.75 : 1));
+  const strandsPer = d => Math.round([340, 190, 70, 26, 11][d] * (small ? 0.75 : 1));
   for (const b of branches) {
     const n = strandsPer(b.depth), steps = [26, 18, 14, 10, 8][b.depth];
     for (let s = 0; s < n; s++) {
@@ -326,7 +328,7 @@ else (async () => {
     aWord.set([px[k] / 1000 - 0.5, -(px[k + 1] / 280 - 0.5) * 0.28, (rnd() - 0.5) * 0.02], i * 3);
     let kind, p;
     if (rnd() < 0.2) { kind = 0; const b = branches[Math.floor(rnd() * branches.length)]; p = onBranch(b, rnd(), rnd() * 6.283, 1.05 + rnd() * 0.25).clone(); }
-    else { kind = rnd() < 0.55 ? 2 : 1; const t = tips[Math.floor(rnd() * tips.length)]; p = new THREE.Vector3(t.x + gauss() * 1.6, t.y + gauss() * 0.85 + 0.3, t.z + gauss() * 1.6); }
+    else { kind = rnd() < 0.55 ? 2 : 1; const t = tips[Math.floor(rnd() * tips.length)]; p = new THREE.Vector3(t.x + gauss() * 1.9, t.y + gauss() * 1.0 + 0.3, t.z + gauss() * 1.9); }
     aTree.set([p.x, p.y, p.z], i * 3);
     aR.set([rnd(), rnd(), rnd(), kind], i * 4);
   }
@@ -423,8 +425,12 @@ else (async () => {
     cam.aspect = w / h; cam.updateProjectionMatrix();
     U.uAspect.value = cam.aspect;
     // Nothing else is on the page for now, so the tree stands in the middle.
-    if (cam.aspect > 1) { base.set(0, 4.2, 18); look.set(0, 4.6, 0); U.uTreeX.value = 0; U.uWordW.value = 11; U.uWordY.value = 4.8; }
-    else { base.set(0, 3.6, 27); look.set(0, 4.2, 0); U.uTreeX.value = 0; U.uWordW.value = Math.min(10, 22.4 * cam.aspect * 0.82); U.uWordY.value = 4.4; }
+    // Fit the whole tree on screen.
+    const tn = Math.tan(THREE.MathUtils.degToRad(22.5));
+    const dist = Math.max(TREE_H * 1.2 / (2 * tn), TREE_W * (cam.aspect < 1 ? 0.8 : 1.05) / (2 * tn * cam.aspect));
+    const cy = TREE_H * 0.47;
+    base.set(0, cy * 0.8, dist); look.set(0, cy, 0); U.uTreeX.value = 0;
+    U.uWordW.value = Math.min(dist * 0.5, 2 * dist * tn * cam.aspect * 0.8); U.uWordY.value = cy;
     shadow.position.x = U.uTreeX.value;
   };
   layout(); addEventListener('resize', layout);
