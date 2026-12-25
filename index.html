@@ -27,6 +27,9 @@ a.btn::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:45%;poi
 a.btn:nth-child(2)::after{animation-delay:.25s}a.btn:nth-child(3)::after{animation-delay:.5s}a.btn:nth-child(4)::after{animation-delay:.75s}
 @keyframes shine{0%,72%{left:-60%}88%,100%{left:130%}}
 .card{transition:transform .5s cubic-bezier(.22,1,.36,1);will-change:transform}
+#scene{position:fixed;inset:0;z-index:0;width:100%;height:100%;display:block;pointer-events:none}
+.has3d .blobs{display:none}
+.has3d .card{box-shadow:0 30px 80px rgba(8,6,35,.55),inset 0 1px 0 rgba(255,255,255,.25)}
 .share{position:absolute;top:18px;right:18px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .18s,background .18s}
 .share:hover{background:rgba(255,255,255,.18)}.share:active{transform:scale(.92)}
 .share svg{width:20px;height:20px}
@@ -69,6 +72,7 @@ body.pre header,body.pre main,body.pre footer{visibility:hidden}
 </head>
 <body class="pre">
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="scene" aria-hidden="true"></canvas>
 <button class="share" id="share" type="button" aria-label="Share this page"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
 <div class="toast" id="toast" role="status"></div>
 <header>
@@ -195,7 +199,7 @@ body.pre header,body.pre main,body.pre footer{visibility:hidden}
   // Card tilts gently with the mouse (laptops only).
   if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const card = document.querySelector('.card');
-    addEventListener('mousemove', e => { const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; card.style.transform = 'perspective(900px) rotateY(' + (x * 6).toFixed(2) + 'deg) rotateX(' + (-y * 6).toFixed(2) + 'deg)'; });
+    addEventListener('mousemove', e => { const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; card.style.transform = 'perspective(900px) rotateY(' + (x * 12).toFixed(2) + 'deg) rotateX(' + (-y * 10).toFixed(2) + 'deg)'; });
     document.addEventListener('mouseleave', () => { card.style.transform = ''; });
   }
   const NAMES = { wa: 'WhatsApp', tg: 'Telegram', ig: 'Instagram', em: 'Email' };
@@ -203,6 +207,111 @@ body.pre header,body.pre main,body.pre footer{visibility:hidden}
     if (a.getAttribute('href') === '#') { e.preventDefault(); return; }
     if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'tap-' + a.id, title: 'Tapped ' + NAMES[a.id], event: true });
   });
+}
+</script>
+<script type="module">
+// 3D scene behind the page: a glossy knot, floating shapes and stars that follow the mouse or phone tilt.
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+const canvas = document.getElementById('scene');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) {}
+if (renderer) {
+  document.body.classList.add('has3d');
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x120f3a, 9, 26);
+  const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  cam.position.set(0, 0, 10);
+
+  scene.add(new THREE.HemisphereLight(0x8fa2ff, 0x2a0f4a, 1.1));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 6, 8); scene.add(key);
+  const blue = new THREE.PointLight(0x4f6bff, 80, 40); blue.position.set(-6, 3, 4); scene.add(blue);
+  const pink = new THREE.PointLight(0xd65db1, 70, 40); pink.position.set(6, -4, 3); scene.add(pink);
+
+  const world = new THREE.Group(); scene.add(world);
+
+  // Hero: an iridescent torus knot.
+  const knot = new THREE.Mesh(
+    new THREE.TorusKnotGeometry(1.5, 0.48, 260, 36),
+    new THREE.MeshPhysicalMaterial({ color: 0x5b5cf0, metalness: 0.35, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.08, iridescence: 1, iridescenceIOR: 1.35, sheen: 0.6, sheenColor: 0xd65db1 })
+  );
+  world.add(knot);
+
+  // A glass gem.
+  const gem = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(0.9, 0),
+    new THREE.MeshPhysicalMaterial({ color: 0x9fb4ff, metalness: 0.1, roughness: 0.05, clearcoat: 1, iridescence: 0.8, flatShading: true })
+  );
+  world.add(gem);
+
+  // Floating glossy spheres and small shapes.
+  const colors = [0x2b3fbf, 0x8a3fd1, 0xd65db1, 0x4f6bff, 0x1c2a6b];
+  const floaters = [];
+  const sphereGeo = new THREE.SphereGeometry(1, 48, 48), octaGeo = new THREE.OctahedronGeometry(1, 0), ringGeo = new THREE.TorusGeometry(1, 0.28, 24, 64);
+  for (let i = 0; i < 16; i++) {
+    const geo = i % 5 === 0 ? ringGeo : i % 3 === 0 ? octaGeo : sphereGeo;
+    const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: colors[i % colors.length], metalness: 0.25, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.1, flatShading: geo === octaGeo }));
+    const s = 0.18 + ((i * 37) % 10) / 22;
+    m.scale.setScalar(s);
+    m.userData = { a: (i / 16) * Math.PI * 2, r: 0.55 + ((i * 53) % 10) / 22, z: -2 - ((i * 29) % 10) * 0.7, sp: 0.04 + ((i * 17) % 10) / 300, bob: 0.6 + (i % 4) * 0.25, ph: i * 1.7 };
+    floaters.push(m); world.add(m);
+  }
+
+  // Star dust.
+  const N = 900, pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 40; pos[i * 3 + 1] = (Math.random() - 0.5) * 30; pos[i * 3 + 2] = -Math.random() * 22 + 2; }
+  const dustGeo = new THREE.BufferGeometry(); dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: 0xc9d2ff, size: 0.05, transparent: true, opacity: 0.8, depthWrite: false }));
+  scene.add(dust);
+
+  // Place things to fit the screen shape.
+  let halfW = 4, halfH = 4;
+  const layout = () => {
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h, false);
+    cam.aspect = w / h; cam.updateProjectionMatrix();
+    halfH = Math.tan(THREE.MathUtils.degToRad(22.5)) * 14; halfW = halfH * cam.aspect;
+    const wide = cam.aspect > 1;
+    knot.position.set(wide ? halfW * 0.5 : halfW * 0.35, wide ? -0.2 : -halfH * 0.42, -4);
+    knot.scale.setScalar(wide ? 1.15 : 0.9);
+    gem.position.set(wide ? -halfW * 0.5 : -halfW * 0.55, wide ? halfH * 0.25 : halfH * 0.55, -3);
+  };
+  layout(); addEventListener('resize', layout);
+
+  // Follow the mouse, or the phone's tilt.
+  let tx = 0, ty = 0, mx = 0, my = 0;
+  addEventListener('pointermove', e => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; });
+  addEventListener('deviceorientation', e => { if (e.gamma == null) return; tx = Math.max(-0.5, Math.min(0.5, e.gamma / 60)); ty = Math.max(-0.5, Math.min(0.5, (e.beta - 45) / 60)); });
+
+  // On phones, the card sways gently in 3D too.
+  const card = document.querySelector('.card');
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const clock = new THREE.Clock();
+  let running = true;
+  document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) { clock.getDelta(); requestAnimationFrame(frame); } });
+  function frame() {
+    if (!running) return;
+    const t = clock.getElapsedTime();
+    mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
+    knot.rotation.set(t * 0.18, t * 0.26, 0);
+    gem.rotation.set(t * 0.3, t * 0.4, t * 0.1);
+    gem.position.y += Math.sin(t * 0.9) * 0.002;
+    for (const f of floaters) {
+      const u = f.userData, a = u.a + t * u.sp;
+      f.position.set(Math.cos(a) * halfW * u.r * 1.3, Math.sin(a) * halfH * u.r * 0.9 + Math.sin(t * u.bob + u.ph) * 0.3, u.z);
+      f.rotation.set(t * u.sp * 6, t * u.sp * 8, 0);
+    }
+    dust.rotation.y = t * 0.01; dust.rotation.x = Math.sin(t * 0.05) * 0.05;
+    world.rotation.y = mx * 0.35; world.rotation.x = my * 0.25;
+    cam.position.x = mx * 1.2; cam.position.y = -my * 0.8; cam.lookAt(0, 0, -4);
+    if (!fine && card && !card.classList.contains('in')) card.style.transform = 'perspective(900px) rotateY(' + (mx * 14 + Math.sin(t * 0.6) * 3).toFixed(2) + 'deg) rotateX(' + (-my * 10 + Math.cos(t * 0.5) * 2).toFixed(2) + 'deg)';
+    renderer.render(scene, cam);
+    if (!still) requestAnimationFrame(frame);
+  }
+  frame();
 }
 </script>
 </body>
