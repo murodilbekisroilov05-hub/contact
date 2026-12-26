@@ -356,7 +356,18 @@ else (async () => {
     if (rnd() < 0.2) { kind = 0; const b = branches[Math.floor(rnd() * branches.length)]; p = onBranch(b, rnd(), rnd() * 6.283, 1.05 + rnd() * 0.25).clone(); }
     else { const q = rnd(); kind = q < 0.3 ? 1 : q < 0.55 ? 2 : 3; const t = tips[Math.floor(rnd() * tips.length)]; p = new THREE.Vector3(t.x * 1.08 + gauss() * 2.5, t.y + gauss() * 1.15 + 0.4, t.z + gauss() * 2.1); }
     aTree.set([p.x, p.y, p.z], i * 3);
-    { const r = LAND_R * Math.pow(rnd(), 0.7), a = rnd() * 6.283, lx = Math.cos(a) * r, lz = Math.sin(a) * r * 0.8; aLand.set([lx, hill(lx, lz) * (1 - 0.6 * r / LAND_R) + rnd() * 0.05, lz], i * 3); }
+    {
+      // Leaves land in a loose, uneven patch: the edge wobbles, the front reaches further toward the viewer
+      // (lower on screen), and some leaves stray well past the edge, so there is no hard line anywhere.
+      let a = rnd() * 6.283; if (Math.sin(a) < 0 && rnd() < 0.6) a = -a; // fewer behind the trunk, where they'd squeeze into a line
+      const edge = 1 + 0.18 * Math.sin(a * 3 + 1.1) + 0.12 * Math.sin(a * 7 + 0.4);
+      let r = LAND_R * edge * Math.pow(rnd(), 0.6);
+      if (rnd() < 0.18) r *= 1.15 + rnd() * 0.5;
+      const lx = Math.cos(a) * r, sz = Math.sin(a);
+      const lz = sz * r * (sz > 0 ? 1.55 : 0.8) + gauss() * 0.25;
+      const fade = Math.max(0, 1 - 0.6 * Math.hypot(lx, lz * 0.8) / LAND_R);
+      aLand.set([lx, hill(lx, lz) * fade + rnd() * 0.08, lz], i * 3);
+    }
     aR.set([rnd(), rnd(), rnd(), kind], i * 4);
   }
   const pgeo = new THREE.BufferGeometry();
