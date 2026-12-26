@@ -346,13 +346,13 @@ else (async () => {
   const U = {
     uTime: { value: 0 }, uP1: { value: 0 }, uP2: { value: 0 }, uGrow: { value: 0 }, uFall: { value: 0 },
     uRot: { value: 0 }, uTreeX: { value: 0 }, uWordW: { value: 9 }, uWordY: { value: 2 }, uPx: { value: DPR * (small ? 1.4 : 1) },
-    uMouse: { value: new THREE.Vector2(9, 9) }, uAge: { value: 99 }, uPow: { value: 0 }, uAspect: { value: 1 }
+    uMouse: { value: new THREE.Vector2(9, 9) }, uAge: { value: 99 }, uPow: { value: 0 }, uAspect: { value: 1 }, uWind: { value: 1 }
   };
   const common = `
-    uniform float uTime, uRot, uTreeX, uAge, uPow, uAspect; uniform vec2 uMouse;
+    uniform float uTime, uRot, uTreeX, uAge, uPow, uAspect, uWind; uniform vec2 uMouse;
     vec3 treeSpace(vec3 p){
       float h = max(p.y, 0.0) / 9.0;
-      p.x += sin(uTime * 0.6 + p.y * 0.5) * 0.14 * h * h;
+      p.x += sin(uTime * 0.45 + p.y * 0.5) * 0.14 * h * h;
       p.z += cos(uTime * 0.5 + p.y * 0.4) * 0.09 * h * h;
       float r = uRot + sin(uTime * 0.2) * 0.12;
       float c = cos(r), s = sin(r);
@@ -360,13 +360,17 @@ else (async () => {
       p.x += uTreeX;
       return p;
     }
-    vec3 touch(vec3 p, float seed){
+    // TOUCH EFFECT: a soft breeze. Near the finger, the tree leans gently away, then settles back.
+    float near(vec3 p){
       vec4 c0 = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
       vec2 d = c0.xy / c0.w - uMouse; d.x *= uAspect;
-      float front = length(d) - uAge * 0.9;
-      float w = sin(front * 14.0) * exp(-front * front * 6.0) * exp(-uAge * 1.3) * uPow;
-      float rs = exp(-uAge * 1.1) * uPow * (0.3 + max(p.y, 0.0) / 9.0);
-      return p + vec3(w * 0.4 + sin(uTime * 9.0 + seed * 30.0) * 0.07 * rs, w * 0.2, cos(uTime * 8.0 + seed * 50.0) * 0.07 * rs);
+      return exp(-dot(d, d) * 1.0);
+    }
+    vec3 touch(vec3 p, float seed){
+      float side = uWind;
+      float env = sin(3.14159 * clamp(uAge / 3.0, 0.0, 1.0)) * uPow;
+      float h = max(p.y, 0.0) / 9.0;
+      return p + vec3(side * env * near(p) * h * h * 0.9, 0.0, sin(seed * 20.0) * env * h * 0.05);
     }`;
   const dots = new THREE.Points(pgeo, new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false,
@@ -379,23 +383,31 @@ else (async () => {
         float e1 = smoothstep(d, d + 0.55, uP1); e1 = e1 * e1 * (3.0 - 2.0 * e1);
         float e2 = smoothstep(d, d + 0.55, uP2); e2 = e2 * e2 * (3.0 - 2.0 * e2);
         vec3 w = vec3(aWord.x * uWordW, aWord.y * uWordW + uWordY, aWord.z);
-        w += vec3(sin(uTime * 1.7 + aR.y * 40.0), cos(uTime * 1.3 + aR.z * 40.0), 0.0) * 0.025;
+        w += vec3(sin(uTime * 1.0 + aR.y * 40.0), cos(uTime * 0.8 + aR.z * 40.0), 0.0) * 0.025;
         vec3 tp = treeSpace(position);
         float alpha = 1.0;
         vec3 land = treeSpace(aLand);
         if (aR.w > 2.5) {
           // falls once, at its own time, and stays on the ground: the land builds up
-          float t0 = 8.0 + aR.x * 40.0, dur = 5.0 + aR.z * 5.0;
+          float t0 = 9.0 + aR.x * 50.0, dur = 8.0 + aR.z * 7.0;
           float ph = clamp((uTime - t0) / dur, 0.0, 1.0);
           float e = ph * ph * (3.0 - 2.0 * ph);
-          vec3 sway = vec3(sin(uTime * 1.3 + aR.y * 20.0) * 0.7, 0.0, cos(uTime * 1.1 + aR.y * 30.0) * 0.4) * sin(ph * 3.14159);
+          vec3 sway = vec3(sin(uTime * 0.8 + aR.y * 20.0) * 0.7, 0.0, cos(uTime * 0.7 + aR.y * 30.0) * 0.4) * sin(ph * 3.14159);
           tp = mix(tp, land, e) + sway;
         } else if (aR.w > 1.5) {
           // keeps falling from the crown to the ground, again and again
-          float ph = fract(uTime * (0.035 + 0.05 * aR.z) + aR.x * 7.0);
-          vec3 sway = vec3(sin(uTime * 1.2 + aR.y * 20.0) * 0.6, 0.0, cos(uTime * 0.9 + aR.y * 30.0) * 0.4) * sin(ph * 3.14159);
+          float ph = fract(uTime * (0.022 + 0.03 * aR.z) + aR.x * 7.0);
+          vec3 sway = vec3(sin(uTime * 0.75 + aR.y * 20.0) * 0.6, 0.0, cos(uTime * 0.6 + aR.y * 30.0) * 0.4) * sin(ph * 3.14159);
           tp = mix(tp, mix(tp, land, ph) + sway, uFall);
           alpha = mix(1.0, smoothstep(0.0, 0.05, ph) * (1.0 - smoothstep(0.9, 1.0, ph)), uFall);
+        }
+        if (aR.w > 0.5 && aR.w < 1.5 && aR.y < 0.4) {
+          float n = near(tp) * uPow;
+          if (n > 0.35) {
+            float ph = clamp(uAge / 5.0, 0.0, 1.0);
+            tp += vec3(sin(uTime * 0.9 + aR.z * 20.0) * 0.5 * ph, -ph * ph * 3.5, cos(uTime * 0.7 + aR.x * 20.0) * 0.3 * ph);
+            alpha *= uAge < 5.0 ? 1.0 - smoothstep(0.7, 1.0, ph) : smoothstep(5.0, 8.0, uAge);
+          }
         }
         vec3 p = mix(aStart, w, e1);
         float arc = sin(e2 * 3.14159);
@@ -451,12 +463,13 @@ else (async () => {
 
   let tx = 0, ty = 0, mx = 0, my = 0, hitAt = -99, hitPow = 0, lastMove = 0;
   const clock = new THREE.Clock();
-  const hit = (e, pow) => { U.uMouse.value.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); hitAt = clock.getElapsedTime(); hitPow = pow; };
+  // The breeze blows away from the finger: left of the trunk pushes right, right of it pushes left.
+  const hit = (e, pow) => { const x = e.clientX / innerWidth * 2 - 1; U.uMouse.value.set(x, -(e.clientY / innerHeight) * 2 + 1); U.uWind.value = x < 0 ? 1 : -1; hitAt = clock.getElapsedTime(); hitPow = pow; };
   addEventListener('pointerdown', e => { hit(e, 1); release(); });
   addEventListener('pointermove', e => {
     tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5;
     const now = clock.getElapsedTime();
-    if (e.pointerType === 'mouse' && now - lastMove > 1.2 && now - hitAt > 1.2) { lastMove = now; hit(e, 0.45); }
+    if (e.pointerType === 'mouse' && now - lastMove > 2.5 && now - hitAt > 3) { lastMove = now; hit(e, 0.5); }
   });
   addEventListener('deviceorientation', e => { if (e.gamma == null) return; tx = Math.max(-0.5, Math.min(0.5, e.gamma / 60)); ty = Math.max(-0.5, Math.min(0.5, (e.beta - 45) / 60)); });
 
@@ -465,17 +478,17 @@ else (async () => {
   const ramp = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
   let running = true;
   document.addEventListener('visibilitychange', () => { running = !document.hidden; if (running) requestAnimationFrame(frame); });
-  // Timeline: dots gather into "Welcome" (0-2.2s), hold, become the tree (3.8-6.6s), leaves start falling.
+  // Timeline: dots gather into "Welcome" (0-2.8s), hold, become the tree (4.2-7.6s), leaves start falling.
   function frame() {
     if (!running) return;
     const t = window.__T ?? clock.getElapsedTime();
     const s = still ? 99 : t;
     U.uTime.value = t;
-    U.uP1.value = ramp(s, 0.1, 2.2);
-    U.uP2.value = ramp(s, 3.8, 6.4);
-    U.uGrow.value = ramp(s, 4.4, 7.4) * 1.02;
-    U.uFall.value = ramp(s, 7.0, 10.0);
-    if (s > 5.6) release();
+    U.uP1.value = ramp(s, 0.1, 2.8);
+    U.uP2.value = ramp(s, 4.2, 7.6);
+    U.uGrow.value = ramp(s, 4.9, 8.6) * 1.02;
+    U.uFall.value = ramp(s, 8.0, 12.0);
+    if (s > 6.6) release();
     U.uAge.value = clock.getElapsedTime() - hitAt; U.uPow.value = hitPow;
     mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
     U.uRot.value = t * 0.04 + mx * 0.5;
