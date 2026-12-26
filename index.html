@@ -104,6 +104,14 @@ a.btn:hover{transform:translateY(-3px)!important}
 .has3d a.btn:hover{transform:none!important}
 .has3d a.btn:focus-visible{outline:2px solid #111!important}
 @media (max-aspect-ratio:1/1){main{bottom:calc(15vh + env(safe-area-inset-bottom))}}
+
+/* The icons are fixed on the screen, so nothing above them may make a new frame for them. */
+.has3d main,.has3d .card{will-change:auto!important;transform:none!important;filter:none!important;contain:none!important}
+/* Tappable only once the leaves have drawn them. */
+.has3d a.btn{pointer-events:none}
+.has3d.icons-on a.btn{pointer-events:auto;cursor:pointer}
+.inknote{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);background:#111;color:#fff;font:15px/1.3 Inter,system-ui,sans-serif;padding:10px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:50}
+.inknote.on{opacity:1;transform:translateX(-50%)}
 </style>
 <script>window.__hold = !matchMedia('(prefers-reduced-motion: reduce)').matches; setTimeout(() => { const f = window.__hold; window.__hold = false; if (typeof f === 'function') f(); }, 9000);</script>
 </head>
@@ -463,6 +471,16 @@ else (async () => {
   // The real buttons stay in the page (invisible, but tappable). Leaf dots fall from the crown
   // and gather into each button's icon shape, right on top of it.
   const cardEl = document.querySelector('.card');
+  const desk = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  let noteEl, noteT;
+  const note = txt => {
+    if (!txt) return;
+    if (!noteEl) { noteEl = document.createElement('div'); noteEl.className = 'inknote'; document.body.appendChild(noteEl); }
+    let copied = false;
+    try { navigator.clipboard.writeText(txt); copied = true; } catch (_) {}
+    noteEl.textContent = txt + (copied ? '  (copied)' : '');
+    noteEl.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => noteEl.classList.remove('on'), 4000);
+  };
   if (cardEl && !document.getElementById('ph')) {
     const ph = document.createElement('a');
     ph.className = 'btn ph'; ph.id = 'ph'; ph.href = '#'; ph.setAttribute('aria-label', 'Call me');
@@ -473,10 +491,18 @@ else (async () => {
       if (!m) { e.preventDefault(); return; }
       ph.href = 'tel:+' + m[1];
       if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'tap-ph', title: 'Tapped Call', event: true });
+      // A computer usually can't call, so show the number (and copy it) instead.
+      if (desk) { e.preventDefault(); note('+' + m[1]); }
     });
     cardEl.insertBefore(ph, cardEl.firstChild);
   }
+  // On computers, the Email icon also shows the address, in case no mail app opens.
+  const em = document.getElementById('em');
+  if (em) em.addEventListener('click', () => { if (desk) note((em.getAttribute('href') || '').replace(/^mailto:/, '')); });
   const btns = [...document.querySelectorAll('a.btn')];
+  // Move the icons out of the card to the top level of the page, so their fixed spots are measured from the screen itself.
+  const iconBox = document.createElement('div'); iconBox.className = 'inkicons'; document.body.appendChild(iconBox);
+  btns.forEach(b => iconBox.appendChild(b));
   const PER = small ? 240 : 300, ICON = 46;
   async function shape(svg) {
     const src = svg.outerHTML.replace(/#fff/g, '#000').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"');
@@ -593,6 +619,8 @@ else (async () => {
     if (s > 6.6) release();
     U.uAge.value = clock.getElapsedTime() - hitAt; U.uPow.value = hitPow;
     IU.uForm.value = ramp(s, 9.5, 14.5);
+    // The icons can be pressed only once they have fully formed.
+    document.body.classList.toggle('icons-on', IU.uForm.value >= 0.98);
     mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
     U.uRot.value = 0; // the tree stays facing one way (murod: no turning)
     cam.position.set(base.x, base.y, base.z);
