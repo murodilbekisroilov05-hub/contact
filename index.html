@@ -477,7 +477,7 @@ else (async () => {
     cardEl.insertBefore(ph, cardEl.firstChild);
   }
   const btns = [...document.querySelectorAll('a.btn')];
-  const PER = small ? 300 : 380, ICON = 46;
+  const PER = small ? 240 : 300, ICON = 46;
   async function shape(svg) {
     const src = svg.outerHTML.replace(/#fff/g, '#000').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"');
     const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
@@ -524,16 +524,28 @@ else (async () => {
         float e = smoothstep(d, d + 0.5, uForm);
         vec2 sway = vec2(sin(uTime * 0.8 + aR.y * 20.0) * 0.06, 0.0) * sin(e * 3.14159);
         gl_Position = vec4(mix(a, b, e * e * (3.0 - 2.0 * e)) + sway, 0.0, 1.0);
-        gl_PointSize = mix(1.4 + aR.z * 1.6, 2.6, e) * uDpr;
-        vA = smoothstep(0.6, 1.0, uP2) * mix(0.5 + aR.z * 0.4, 0.95, e);
+        gl_PointSize = (1.4 + aR.z * 1.4) * uDpr;
+        vA = smoothstep(0.6, 1.0, uP2) * (0.45 + aR.z * 0.5); // same shade as the leaves
       }`,
     fragmentShader: `varying float vA; void main(){ vec2 q = gl_PointCoord - 0.5; float r = dot(q, q); if (r > 0.25) discard; gl_FragColor = vec4(vec3(0.05), vA * smoothstep(0.25, 0.1, r)); }`
   }));
   iconDots.frustumCulled = false;
   scene.add(iconDots);
+  // The icons sit on a U-shaped curve around the roots: the outer ones level with the trunk base, the middle one lowest.
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3();
+  const toPx = v => { v.project(cam); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; };
   const placeIcons = () => {
     IU.uRes.value.set(innerWidth, innerHeight);
-    btns.forEach((b, k) => { const r = b.getBoundingClientRect(); centers[k].set(r.width ? r.left + r.width / 2 : -999, r.width ? r.top + r.height / 2 : -999); });
+    cam.updateMatrixWorld();
+    const [cx, cy] = toPx(vA.set(U.uTreeX.value, 0, 0));
+    const [rx] = toPx(vB.set(U.uTreeX.value + 3.0, 0, 0));
+    const Rx = Math.min(innerWidth / 2 - 34, Math.max(150, (rx - cx) * 1.15)), Ry = Math.max(55, Rx * 0.42);
+    btns.forEach((b, k) => {
+      const f = btns.length > 1 ? k / (btns.length - 1) : 0.5, a = (172 - f * 164) * Math.PI / 180;
+      const x = cx + Rx * Math.cos(a), y = cy + Ry * Math.sin(a);
+      b.style.position = 'fixed'; b.style.margin = '-29px 0 0 -29px'; b.style.left = x.toFixed(1) + 'px'; b.style.top = y.toFixed(1) + 'px';
+      centers[k].set(x, y);
+    });
   };
 
   const look = new THREE.Vector3(), base = new THREE.Vector3();
@@ -582,11 +594,12 @@ else (async () => {
     U.uFall.value = ramp(s, 8.0, 12.0);
     if (s > 6.6) release();
     U.uAge.value = clock.getElapsedTime() - hitAt; U.uPow.value = hitPow;
-    IU.uForm.value = ramp(s, 9.5, 14.5); placeIcons();
+    IU.uForm.value = ramp(s, 9.5, 14.5);
     mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
     U.uRot.value = t * 0.04 + mx * 0.5;
     cam.position.set(base.x + mx * 2, base.y - my * 1.2, base.z);
     cam.lookAt(look);
+    placeIcons();
     if (!fine && card && !card.classList.contains('in') && s > 6) card.style.transform = 'perspective(900px) rotateY(' + (mx * 12 + Math.sin(t * 0.6) * 2.5).toFixed(2) + 'deg) rotateX(' + (-my * 8 + Math.cos(t * 0.5) * 1.5).toFixed(2) + 'deg)';
     renderer.render(scene, cam);
     if (!still && !window.__STOP) requestAnimationFrame(frame);
