@@ -569,11 +569,9 @@ else (async () => {
   const clock = new THREE.Clock();
   // The breeze blows away from the finger: left of the trunk pushes right, right of it pushes left.
   const hit = (e, pow) => { const x = e.clientX / innerWidth * 2 - 1; U.uMouse.value.set(x, -(e.clientY / innerHeight) * 2 + 1); U.uWind.value = x < 0 ? 1 : -1; hitAt = clock.getElapsedTime(); hitPow = pow; };
-  addEventListener('pointerdown', e => { hit(e, 1); release(); });
+  // No touch effect (murod removed the breeze); the hit() helper stays unused.
   addEventListener('pointermove', e => {
     tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5;
-    const now = clock.getElapsedTime();
-    if (e.pointerType === 'mouse' && now - lastMove > 2.5 && now - hitAt > 3) { lastMove = now; hit(e, 0.5); }
   });
   addEventListener('deviceorientation', e => { if (e.gamma == null) return; tx = Math.max(-0.5, Math.min(0.5, e.gamma / 60)); ty = Math.max(-0.5, Math.min(0.5, (e.beta - 45) / 60)); });
 
