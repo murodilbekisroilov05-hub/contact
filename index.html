@@ -88,7 +88,22 @@ a.btn:focus-visible{outline-color:#111!important}
 .share svg{stroke:#111}
 .toast{background:#111!important;color:#fff}
 .edit{color:#111!important;background:rgba(255,255,255,.7)!important;border-color:rgba(0,0,0,.15)!important}
-/* Design preview: everything written on the page is hidden for now. Delete this line to bring the name and buttons back. */ header,main,footer,.share{display:none!important}
+/* Contact buttons: five round icons on the land under the tree. No name or other text for now. */
+header,footer,.share{display:none!important}
+main{position:fixed!important;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));padding:0!important;max-width:none!important;display:flex;justify-content:center;z-index:2}
+.card{display:flex!important;gap:18px!important;background:none!important;border:none!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transform:none!important}
+a.btn{width:58px;height:58px;min-height:0!important;padding:0!important;gap:0!important;border-radius:50%!important;justify-content:center;background:rgba(255,255,255,.6)!important;border:1px solid rgba(0,0,0,.12)!important;box-shadow:0 6px 18px rgba(0,0,0,.12)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+a.btn::after{display:none!important}
+a.btn>span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+a.btn svg{width:44px!important;height:44px!important;border-radius:50%!important;padding:10px!important}
+a.btn:hover{transform:translateY(-3px)!important}
+.card{gap:12px!important}
+/* With the 3D scene on, the icons are drawn by leaf dots; the buttons themselves are invisible but tappable. */
+.has3d a.btn{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.has3d a.btn svg{opacity:0!important}
+.has3d a.btn:hover{transform:none!important}
+.has3d a.btn:focus-visible{outline:2px solid #111!important}
+@media (max-aspect-ratio:1/1){main{bottom:calc(15vh + env(safe-area-inset-bottom))}}
 </style>
 <script>window.__hold = !matchMedia('(prefers-reduced-motion: reduce)').matches; setTimeout(() => { const f = window.__hold; window.__hold = false; if (typeof f === 'function') f(); }, 9000);</script>
 </head>
@@ -444,6 +459,83 @@ else (async () => {
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = -0.01;
   scene.add(shadow, strands, dots);
 
+  // ---- Contact icons drawn by leaves ----
+  // The real buttons stay in the page (invisible, but tappable). Leaf dots fall from the crown
+  // and gather into each button's icon shape, right on top of it.
+  const cardEl = document.querySelector('.card');
+  if (cardEl && !document.getElementById('ph')) {
+    const ph = document.createElement('a');
+    ph.className = 'btn ph'; ph.id = 'ph'; ph.href = '#'; ph.setAttribute('aria-label', 'Call me');
+    ph.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3.5h3.5l2 5-2.6 1.6a11.5 11.5 0 0 0 5.9 5.9l1.6-2.6 5 2V19a2 2 0 0 1-2 2A17 17 0 0 1 3 5.5a2 2 0 0 1 2-2z"/></svg><span>Call<small>Phone</small></span>';
+    // Calls the same number as WhatsApp.
+    ph.addEventListener('click', e => {
+      const m = (document.getElementById('wa').getAttribute('href') || '').match(/wa\.me\/(\d+)/);
+      if (!m) { e.preventDefault(); return; }
+      ph.href = 'tel:+' + m[1];
+      if (window.goatcounter && goatcounter.count) goatcounter.count({ path: 'tap-ph', title: 'Tapped Call', event: true });
+    });
+    cardEl.insertBefore(ph, cardEl.firstChild);
+  }
+  const btns = [...document.querySelectorAll('a.btn')];
+  const PER = small ? 300 : 380, ICON = 46;
+  async function shape(svg) {
+    const src = svg.outerHTML.replace(/#fff/g, '#000').replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"');
+    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
+    try { await im.decode(); } catch (e) { return []; }
+    const c = document.createElement('canvas'); c.width = c.height = 96;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0, 96, 96);
+    const d = g.getImageData(0, 0, 96, 96).data, pts = [];
+    for (let y = 0; y < 96; y++) for (let x = 0; x < 96; x++) if (d[(y * 96 + x) * 4 + 3] > 100) pts.push((x / 96 - 0.5) * ICON, (y / 96 - 0.5) * ICON);
+    return pts;
+  }
+  const shapes = await Promise.all(btns.map(b => shape(b.querySelector('svg'))));
+  const IN = btns.length * PER;
+  const iCrown = new Float32Array(IN * 3), iIcon = new Float32Array(IN * 2), iIdx = new Float32Array(IN), iR = new Float32Array(IN * 3);
+  for (let i = 0; i < IN; i++) {
+    const k = Math.floor(i / PER), pts = shapes[k];
+    const t = tips[Math.floor(rnd() * tips.length)];
+    iCrown.set([t.x * 1.08 + gauss() * 2.2, t.y + gauss() * 1.0 + 0.4, t.z + gauss() * 1.9], i * 3);
+    const j = pts.length ? Math.floor(rnd() * pts.length / 2) * 2 : 0;
+    iIcon.set(pts.length ? [pts[j], pts[j + 1]] : [0, 0], i * 2);
+    iIdx[i] = k; iR.set([rnd(), rnd(), rnd()], i * 3);
+  }
+  const igeo = new THREE.BufferGeometry();
+  igeo.setAttribute('position', new THREE.BufferAttribute(iCrown, 3));
+  igeo.setAttribute('aIcon', new THREE.BufferAttribute(iIcon, 2));
+  igeo.setAttribute('aIdx', new THREE.BufferAttribute(iIdx, 1));
+  igeo.setAttribute('aR', new THREE.BufferAttribute(iR, 3));
+  const centers = Array.from({ length: 6 }, () => new THREE.Vector2(-999, -999));
+  const IU = { uForm: { value: 0 }, uCenters: { value: centers }, uRes: { value: new THREE.Vector2(1, 1) }, uDpr: { value: DPR } };
+  const iconDots = new THREE.Points(igeo, new THREE.ShaderMaterial({
+    uniforms: Object.assign({}, U, IU), transparent: true, depthWrite: false,
+    vertexShader: common + `
+      attribute vec2 aIcon; attribute float aIdx; attribute vec3 aR;
+      uniform float uForm, uP2, uDpr; uniform vec2 uCenters[6]; uniform vec2 uRes;
+      varying float vA;
+      void main(){
+        vec4 c = projectionMatrix * modelViewMatrix * vec4(touch(treeSpace(position), aR.x), 1.0);
+        vec2 a = c.xy / c.w;
+        int k = int(aIdx + 0.5);
+        vec2 ctr = uCenters[0];
+        for (int i = 1; i < 6; i++) if (i == k) ctr = uCenters[i];
+        vec2 px = ctr + aIcon + vec2(sin(uTime * 0.7 + aR.y * 30.0), cos(uTime * 0.6 + aR.z * 30.0)) * 0.6;
+        vec2 b = vec2(px.x / uRes.x * 2.0 - 1.0, 1.0 - px.y / uRes.y * 2.0);
+        float d = aR.x * 0.5;
+        float e = smoothstep(d, d + 0.5, uForm);
+        vec2 sway = vec2(sin(uTime * 0.8 + aR.y * 20.0) * 0.06, 0.0) * sin(e * 3.14159);
+        gl_Position = vec4(mix(a, b, e * e * (3.0 - 2.0 * e)) + sway, 0.0, 1.0);
+        gl_PointSize = mix(1.4 + aR.z * 1.6, 2.6, e) * uDpr;
+        vA = smoothstep(0.6, 1.0, uP2) * mix(0.5 + aR.z * 0.4, 0.95, e);
+      }`,
+    fragmentShader: `varying float vA; void main(){ vec2 q = gl_PointCoord - 0.5; float r = dot(q, q); if (r > 0.25) discard; gl_FragColor = vec4(vec3(0.05), vA * smoothstep(0.25, 0.1, r)); }`
+  }));
+  iconDots.frustumCulled = false;
+  scene.add(iconDots);
+  const placeIcons = () => {
+    IU.uRes.value.set(innerWidth, innerHeight);
+    btns.forEach((b, k) => { const r = b.getBoundingClientRect(); centers[k].set(r.width ? r.left + r.width / 2 : -999, r.width ? r.top + r.height / 2 : -999); });
+  };
+
   const look = new THREE.Vector3(), base = new THREE.Vector3();
   const layout = () => {
     const w = innerWidth, h = innerHeight;
@@ -490,6 +582,7 @@ else (async () => {
     U.uFall.value = ramp(s, 8.0, 12.0);
     if (s > 6.6) release();
     U.uAge.value = clock.getElapsedTime() - hitAt; U.uPow.value = hitPow;
+    IU.uForm.value = ramp(s, 9.5, 14.5); placeIcons();
     mx += (tx - mx) * 0.04; my += (ty - my) * 0.04;
     U.uRot.value = t * 0.04 + mx * 0.5;
     cam.position.set(base.x + mx * 2, base.y - my * 1.2, base.z);
